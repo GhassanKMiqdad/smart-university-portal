@@ -1,5 +1,6 @@
 """Capture and check the built portal at http://127.0.0.1:3000."""
 
+import os
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -8,7 +9,7 @@ from playwright.sync_api import sync_playwright
 
 OUTPUT = Path(__file__).resolve().parents[1] / 'docs' / 'screenshots'
 OUTPUT.mkdir(parents=True, exist_ok=True)
-URL = 'http://127.0.0.1:3000'
+URL = os.environ.get('PORTAL_VERIFICATION_URL', 'http://127.0.0.1:3000')
 TABS = {
     'en': dict(home='Home', services='Services', technologies='Technologies', projects='Projects', profile='Profile'),
     'ar': dict(home='الرئيسية', services='الخدمات', technologies='التقنيات', projects='المشاريع', profile='الملف الشخصي'),
@@ -28,6 +29,12 @@ def activate_semantics(page):
     page.wait_for_selector('flt-semantics', timeout=15000, state='attached')
 
 
+def capture(page, filename):
+    page.wait_for_load_state('networkidle')
+    page.wait_for_timeout(1100)
+    page.screenshot(path=OUTPUT / filename)
+
+
 def tab(page, label):
     target = page.get_by_role('button', name=label, exact=True)
     target.wait_for(timeout=10000)
@@ -38,7 +45,7 @@ def tab(page, label):
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
     context = browser.new_context(
-        viewport={'width': 390, 'height': 844},
+        viewport={'width': 390, 'height': 700},
         device_scale_factor=1,
         locale='en-US',
         is_mobile=True,
@@ -46,7 +53,7 @@ with sync_playwright() as p:
     )
 
     def local_only(route):
-        if urlsplit(route.request.url).hostname not in ('127.0.0.1', None):
+        if urlsplit(route.request.url).hostname not in (urlsplit(URL).hostname, None):
             remote.append(route.request.url)
             route.abort()
         else:
@@ -75,7 +82,7 @@ with sync_playwright() as p:
     activate_semantics(page)
     for key, label in TABS['en'].items():
         tab(page, label)
-        page.screenshot(path=OUTPUT / f'{key}-en.png')
+        capture(page, f'{key}-en.png')
     language = page.get_by_role('button', name=re.compile('Language|^EN$')).first
     if language.count():
         language.click()
@@ -87,7 +94,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(800)
     for key, label in TABS['ar'].items():
         tab(page, label)
-        page.screenshot(path=OUTPUT / f'{key}-ar.png')
+        capture(page, f'{key}-ar.png')
 
     page.reload(wait_until='domcontentloaded')
     page.wait_for_timeout(4000)

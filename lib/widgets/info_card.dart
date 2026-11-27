@@ -35,6 +35,8 @@ class InfoCard extends StatelessWidget {
         number(value.round()),
         style: (large ? type.headlineLarge : type.titleMedium)?.copyWith(
           color: color,
+          height: 1.05,
+          fontSize: large ? 27 : 14,
         ),
       ),
     );
@@ -43,7 +45,7 @@ class InfoCard extends StatelessWidget {
       textAlign: large ? TextAlign.center : TextAlign.start,
       style: type.bodySmall?.copyWith(
         color: large ? mint : ink,
-        fontSize: large ? 12 : 11,
+        fontSize: large ? 11 : 9,
         letterSpacing: 0,
       ),
     );
@@ -55,22 +57,28 @@ class InfoCard extends StatelessWidget {
         pale: !large,
         padding: const EdgeInsets.all(6),
         child: large
-            ? Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [PortalArt(art, size: 93), value, caption],
+            ? ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 113),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    PortalArt(art, size: 58, width: 95),
+                    value,
+                    caption,
+                  ],
+                ),
               )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
+            : Row(
                 children: [
-                  Row(
-                    children: [
-                      PortalArt(art, size: 25),
-                      const SizedBox(width: 4),
-                      Expanded(child: value),
-                    ],
+                  PortalArt(art, size: 24, width: 29),
+                  const SizedBox(width: 3),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [value, caption],
+                    ),
                   ),
-                  caption,
                 ],
               ),
       ),

@@ -23,6 +23,7 @@ class CatalogScreen extends StatefulWidget {
 class _CatalogScreenState extends State<CatalogScreen> {
   final _search = TextEditingController();
   String _query = '';
+  bool _alphabetical = false;
 
   bool get _services => widget.kind == CatalogKind.service;
 
@@ -43,11 +44,17 @@ class _CatalogScreenState extends State<CatalogScreen> {
   @override
   Widget build(BuildContext context) {
     final items = widget.items.where((item) => item.matches(_query)).toList();
+    if (_alphabetical) {
+      items.sort(
+        (first, second) =>
+            first.title.of(context).compareTo(second.title.of(context)),
+      );
+    }
     return NestedScrollView(
       headerSliverBuilder: (context, _) => [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
+            padding: const EdgeInsets.only(bottom: 8),
             child: Column(
               children: [
                 CampusHero(
@@ -66,19 +73,70 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   icon: _services
                       ? Icons.grid_view_rounded
                       : Icons.code_rounded,
-                  art: _services ? 'academic' : 'web',
+                  art: _services ? 'services_hero' : 'web',
                 ),
-                const SizedBox(height: 12),
-                CatalogSearch(
-                  controller: _search,
-                  label: _services
-                      ? context.tr('Search for a service…', 'ابحث عن خدمة…')
-                      : context.tr(
-                          'Search for a technology…',
-                          'ابحث عن تقنية…',
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: CatalogSearch(
+                          controller: _search,
+                          label: _services
+                              ? context.tr(
+                                  'Search for a service…',
+                                  'ابحث عن خدمة…',
+                                )
+                              : context.tr(
+                                  'Search for a technology…',
+                                  'ابحث عن تقنية…',
+                                ),
+                          onChanged: _filter,
+                          onClear: _clear,
                         ),
-                  onChanged: _filter,
-                  onClear: _clear,
+                      ),
+                      const SizedBox(width: 5),
+                      PopupMenuButton<bool>(
+                        tooltip: context.tr('Sort results', 'ترتيب النتائج'),
+                        onSelected: (value) =>
+                            setState(() => _alphabetical = value),
+                        itemBuilder: (context) => [
+                          CheckedPopupMenuItem(
+                            value: false,
+                            checked: !_alphabetical,
+                            child: Text(
+                              context.tr(
+                                'Recommended order',
+                                'الترتيب المقترح',
+                              ),
+                            ),
+                          ),
+                          CheckedPopupMenuItem(
+                            value: true,
+                            checked: _alphabetical,
+                            child: Text(
+                              context.tr(
+                                'Alphabetical order',
+                                'الترتيب الأبجدي',
+                              ),
+                            ),
+                          ),
+                        ],
+                        child: const GlassCard(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 7,
+                          ),
+                          child: Icon(
+                            Icons.tune_rounded,
+                            size: 18,
+                            color: light,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -93,24 +151,24 @@ class _CatalogScreenState extends State<CatalogScreen> {
           : LayoutBuilder(
               builder: (context, constraints) {
                 final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-                final columns = scale > 1.20 || constraints.maxWidth < 350
+                final columns = scale > 1.20 || constraints.maxWidth < 340
                     ? 1
                     : constraints.maxWidth > 620
                     ? 3
                     : 2;
                 final extent =
-                    (_services ? 162.0 : 131.0) +
-                    (scale - 1).clamp(0.0, 3.0) * 125;
+                    (_services ? 83.0 : 65.0) +
+                    (scale - 1).clamp(0.0, 3.0) * 145;
                 return GridView.builder(
                   key: PageStorageKey(widget.kind),
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(14, 1, 14, 110),
+                  padding: const EdgeInsets.fromLTRB(14, 1, 14, 90),
                   itemCount: items.length,
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: columns,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 7,
+                    mainAxisSpacing: 7,
                     mainAxisExtent: extent,
                   ),
                   itemBuilder: (context, index) {
@@ -140,34 +198,42 @@ class _TechnologyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     return DepthTap(
       onTap: onOpen,
       child: GlassCard(
-        padding: const EdgeInsets.all(9),
+        padding: const EdgeInsetsDirectional.fromSTEB(3, 2, 6, 2),
         highlight: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
+            PortalArt(item.id, size: 59, width: 69),
+            const SizedBox(width: 4),
             Expanded(
-              child: Row(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  PortalArt(item.id, size: 44),
-                  const SizedBox(width: 5),
-                  Expanded(
+                  Text(
+                    item.title.of(context),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      height: 1.05,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Flexible(
                     child: Text(
-                      item.title.of(context),
-                      style: text.titleMedium?.copyWith(fontSize: 14),
+                      item.description.of(context),
+                      style: const TextStyle(
+                        fontSize: 8.3,
+                        height: 1.15,
+                        color: light,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-            Text(
-              item.description.of(context),
-              style: text.bodySmall?.copyWith(color: mint),
-            ),
-            const SizedBox(height: 2),
           ],
         ),
       ),

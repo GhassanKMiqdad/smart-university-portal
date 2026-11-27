@@ -16,6 +16,7 @@ import 'theme/portal_theme.dart';
 import 'widgets/animated_background.dart';
 import 'widgets/floating_nav_bar.dart';
 import 'widgets/university_mark.dart';
+import 'widgets/portal_search_dialog.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -144,9 +145,10 @@ class _PortalShellState extends State<_PortalShell> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const AnimatedBackground(),
+          AnimatedBackground(home: _current == PortalTab.home),
           SafeArea(
             bottom: false,
+            minimum: const EdgeInsets.only(top: 14),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 870),
@@ -214,7 +216,7 @@ class _PortalShellState extends State<_PortalShell> {
                       Positioned(
                         left: 13,
                         right: 13,
-                        bottom: 9 + MediaQuery.paddingOf(context).bottom,
+                        bottom: 14 + MediaQuery.paddingOf(context).bottom,
                         child: Align(
                           alignment: Alignment.bottomCenter,
                           child: ConstrainedBox(
@@ -251,26 +253,76 @@ class _UniversityHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reduced = MediaQuery.disableAnimationsOf(context);
+    final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 10, 7),
+      padding: const EdgeInsetsDirectional.fromSTEB(17, 3, 13, 4),
       child: Row(
         children: [
-          UniversityMark(size: 47, label: university.of(context)),
-          const SizedBox(width: 8),
+          UniversityMark(size: 49, label: university.of(context)),
+          Container(width: 1, height: 29, color: gold),
+          const SizedBox(width: 6),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  university.of(context),
-                  style: Theme.of(context).textTheme.titleMedium,
+                  'جامعة الأقصى',
+                  style: text.titleMedium?.copyWith(
+                    fontFamily: 'Cairo',
+                    fontSize: 13,
+                    height: 1.02,
+                  ),
+                ),
+                Text(
+                  'Al-Aqsa University',
+                  style: text.titleMedium?.copyWith(
+                    fontFamily: 'Plus Jakarta Sans',
+                    fontSize: 9.5,
+                    height: 1.11,
+                  ),
                 ),
                 Text(
                   portalName.of(context),
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: mint),
+                  style: text.bodySmall?.copyWith(
+                    color: mint,
+                    fontSize: 8,
+                    height: 1.12,
+                  ),
                 ),
               ],
+            ),
+          ),
+          IconButton(
+            tooltip: context.tr('Search portal', 'البحث في البوابة'),
+            constraints: const BoxConstraints(minWidth: 35, minHeight: 42),
+            padding: EdgeInsets.zero,
+            onPressed: () => showPortalSearch(context),
+            icon: const _HeaderGlass(child: Icon(Icons.search, size: 15)),
+          ),
+          IconButton(
+            tooltip: context.tr('Campus updates', 'إعلانات الجامعة'),
+            constraints: const BoxConstraints(minWidth: 35, minHeight: 42),
+            padding: EdgeInsets.zero,
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: Text(context.tr('Campus updates', 'إعلانات الجامعة')),
+                content: Text(
+                  context.tr(
+                    'Campus updates are available through the official university channels.',
+                    'إعلانات الجامعة متاحة عبر القنوات الرسمية للجامعة.',
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(context.tr('Close', 'إغلاق')),
+                  ),
+                ],
+              ),
+            ),
+            icon: const _HeaderGlass(
+              child: Icon(Icons.notifications_none_rounded, size: 15),
             ),
           ),
           IconButton(
@@ -280,26 +332,37 @@ class _UniversityHeader extends StatelessWidget {
                 : context.tr('Add favorite', 'إضافة إلى المفضلة'),
             isSelected: favorite,
             onPressed: onFavorite,
-            icon: AnimatedSwitcher(
-              duration: reduced
-                  ? Duration.zero
-                  : const Duration(milliseconds: 450),
-              transitionBuilder: (child, animation) => ScaleTransition(
-                scale: CurvedAnimation(
-                  parent: animation,
-                  curve: Curves.easeOutBack,
+            constraints: const BoxConstraints(minWidth: 35, minHeight: 42),
+            padding: EdgeInsets.zero,
+            icon: _HeaderGlass(
+              child: AnimatedSwitcher(
+                duration: reduced
+                    ? Duration.zero
+                    : const Duration(milliseconds: 450),
+                transitionBuilder: (child, animation) => ScaleTransition(
+                  scale: CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutBack,
+                  ),
+                  child: child,
                 ),
-                child: child,
+                child: favorite
+                    ? const Icon(
+                        Icons.favorite,
+                        size: 15,
+                        key: ValueKey(true),
+                        color: warm,
+                      )
+                    : const Icon(
+                        Icons.favorite_border,
+                        size: 15,
+                        key: ValueKey(false),
+                        color: light,
+                      ),
               ),
-              child: favorite
-                  ? const Icon(Icons.favorite, key: ValueKey(true), color: warm)
-                  : const Icon(
-                      Icons.favorite_border,
-                      key: ValueKey(false),
-                      color: mint,
-                    ),
             ),
           ),
+          const SizedBox(width: 4),
           Semantics(
             button: true,
             label: context.tr('Language', 'اللغة'),
@@ -320,23 +383,30 @@ class _UniversityHeader extends StatelessWidget {
                   child: Text('العربية', style: TextStyle(fontFamily: 'Cairo')),
                 ),
               ],
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 7),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.language_rounded, color: mint, size: 16),
-                    const SizedBox(width: 4),
-                    Text(
-                      context.tr('EN', 'ع'),
-                      style: const TextStyle(
+              child: _HeaderGlass(
+                width: 47,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.language_rounded,
+                        size: 13,
                         color: light,
-                        fontWeight: FontWeight.w800,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 2),
+                      Text(
+                        context.tr('EN', 'ع'),
+                        style: const TextStyle(
+                          color: light,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 8,
+                        ),
+                      ),
+                      const Icon(Icons.expand_more, size: 11, color: light),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -345,4 +415,29 @@ class _UniversityHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+class _HeaderGlass extends StatelessWidget {
+  const _HeaderGlass({required this.child, this.width = 28});
+
+  final Widget child;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: width,
+    height: 28,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: const Color(0xff7bcaba)),
+      gradient: const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xff286f65), Color(0xff0a443e), Color(0xff458e82)],
+      ),
+      boxShadow: const [BoxShadow(color: Color(0x4468f0d8), blurRadius: 8)],
+    ),
+    child: child,
+  );
 }

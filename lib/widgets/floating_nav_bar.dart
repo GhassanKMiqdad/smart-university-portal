@@ -50,8 +50,13 @@ class FloatingNavBar extends StatelessWidget {
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: Container(
-            padding: const EdgeInsets.all(5),
-            height: 64,
+            padding: const EdgeInsets.all(4),
+            height:
+                54 +
+                (MediaQuery.textScalerOf(context).scale(10) - 10).clamp(
+                  0.0,
+                  30.0,
+                ),
             decoration: BoxDecoration(
               borderRadius: radius,
               border: Border.all(color: const Color(0xffe5fdf1), width: 1.2),
@@ -78,9 +83,9 @@ class FloatingNavBar extends StatelessWidget {
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: warm, width: 1.5),
+                          border: Border.all(color: warm, width: 1.9),
                           gradient: const LinearGradient(
-                            colors: [green, emerald, deep],
+                            colors: [Color(0xff128b69), emerald, deep],
                           ),
                           boxShadow: const [
                             BoxShadow(color: Color(0x9cd4af37), blurRadius: 9),

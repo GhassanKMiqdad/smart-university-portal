@@ -349,10 +349,10 @@ const projects = [
 ];
 
 const stats = [
-  (TextPair('Students', 'الطلبة'), 2500, 'academic'),
-  (TextPair('Courses', 'المساقات'), 120, 'library'),
-  (TextPair('Departments', 'الأقسام'), 8, 'cowork'),
-  (TextPair('Instructors', 'المدرسون'), 85, 'advising'),
-  (TextPair('Laboratories', 'المختبرات'), 15, 'learning'),
-  (TextPair('Graduation Rate', 'نسبة التخرج'), 95, 'scholarships'),
+  (TextPair('Students', 'الطلبة'), 2500, 'home_students'),
+  (TextPair('Courses', 'المساقات'), 120, 'home_courses'),
+  (TextPair('Departments', 'الأقسام'), 8, 'home_departments'),
+  (TextPair('Instructors', 'المدرسون'), 85, 'home_instructors'),
+  (TextPair('Laboratories', 'المختبرات'), 15, 'home_labs'),
+  (TextPair('Graduation Rate', 'نسبة التخرج'), 95, 'home_graduation'),
 ];

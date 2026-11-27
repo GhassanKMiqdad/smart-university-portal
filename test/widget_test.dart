@@ -112,7 +112,7 @@ void main() {
       await tester.enterText(search, 'المكتبة');
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('Library'), findsOneWidget);
-      await tester.tap(find.text('Details'));
+      await tester.tap(find.byTooltip('Details'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(
@@ -140,11 +140,11 @@ void main() {
     await mount(tester, reduced: true);
     await select(tester, 'technologies');
     await tester.scrollUntilVisible(
-      find.text('Cloud Computing'),
+      find.text('Python'),
       240,
       scrollable: find.byType(Scrollable).last,
     );
-    expect(find.text('Cloud Computing'), findsOneWidget);
+    expect(find.text('Python'), findsOneWidget);
     await select(tester, 'projects');
     await tester.scrollUntilVisible(
       find.text(projects.last.description.en),
@@ -179,6 +179,31 @@ void main() {
       true,
     );
   });
+
+  testWidgets(
+    'Header search opens local details and saved projects keep state',
+    (tester) async {
+      await mount(tester, reduced: true);
+      await tester.tap(find.byTooltip('Search portal'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Database');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(ListTile, 'Database'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Design tables with keys'), findsOneWidget);
+      Navigator.of(
+        tester.element(find.textContaining('Design tables with keys')),
+      ).pop();
+      await tester.pumpAndSettle();
+      await select(tester, 'projects');
+      await tester.tap(find.byTooltip('Save project').first);
+      await tester.pump();
+      expect(find.byTooltip('Remove saved project'), findsOneWidget);
+      await select(tester, 'home');
+      await select(tester, 'projects');
+      expect(find.byTooltip('Remove saved project'), findsOneWidget);
+    },
+  );
 
   testWidgets('Arabic changes direction and persists when remounting', (
     tester,
@@ -219,10 +244,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 350));
       expect(find.text('Test Student'), findsOneWidget);
       expect(preferences.getString('profile-name'), 'Test Student');
-      await tester.drag(
-        find.byType(SingleChildScrollView),
-        const Offset(0, -640),
-      );
+      await tester.ensureVisible(find.text('Download CV'));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(find.text('Download CV'));
       await tester.pump();

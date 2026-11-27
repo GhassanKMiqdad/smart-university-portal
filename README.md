@@ -31,7 +31,7 @@ The Android command requires Android SDK 36, NDK 28.2.13676358 and a compatible 
 - The portal has no sign-in or backend. Service cards offer local guidance. Statistics and projects are explicitly illustrative examples.
 - Edit the display name and bio from Profile. Changes are stored on the device or in browser storage. The profile ships with a generated portrait placeholder.
 - Email, phone and CV show missing-data messages. The Website button opens the university website. Supply approved personal assets before replacing placeholders.
-- Run `blender -b -t 5 --python tool/render_art.py` from the project root to regenerate the illustrations. To render one illustration, append its asset ID after `--`.
+- Run `python tool/extract_reference_art.py` with Pillow to rebuild the masked design artwork. Run `blender -b -t 5 --python tool/render_art.py` from the project root to regenerate the illustrations. To render one illustration, append its asset ID after `--`.
 
 ## Evidence
 

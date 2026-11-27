@@ -23,9 +23,13 @@ class CatalogSearch extends StatelessWidget {
     controller: controller,
     onChanged: onChanged,
     textInputAction: TextInputAction.search,
+    style: const TextStyle(fontSize: 12),
     decoration: InputDecoration(
       hintText: label,
-      prefixIcon: const Icon(Icons.search, color: mint),
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(vertical: 7, horizontal: 12),
+      prefixIconConstraints: const BoxConstraints(minWidth: 37, minHeight: 34),
+      prefixIcon: const Icon(Icons.search, color: mint, size: 19),
       suffixIcon: controller.text.isEmpty
           ? null
           : IconButton(

@@ -8,6 +8,10 @@ class ServicesScreen extends StatelessWidget {
   const ServicesScreen({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const CatalogScreen(items: services, kind: CatalogKind.service);
+  Widget build(BuildContext context) => CatalogScreen(
+    items: [
+      for (final index in [0, 3, 2, 4, 1, 5, 7, 6]) services[index],
+    ],
+    kind: CatalogKind.service,
+  );
 }

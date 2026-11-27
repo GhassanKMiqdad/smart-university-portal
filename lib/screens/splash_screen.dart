@@ -45,29 +45,34 @@ class _SplashScreenState extends State<SplashScreen>
             children: [
               AnimatedBackground(phase: phase, splash: true),
               Positioned(
-                left: -60,
-                bottom: -64 + phase * 12,
+                left: -8,
+                bottom: 26 + phase * 12,
                 child: const Opacity(
-                  opacity: .17,
-                  child: PortalArt('campus', size: 335),
+                  opacity: .79,
+                  child: PortalArt(
+                    'splash_campus',
+                    size: 253,
+                    width: 338,
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ),
               const PositionedDirectional(
-                top: 45,
-                end: 19,
+                top: 30,
+                end: 7,
                 child: Icon(
                   Icons.school_outlined,
                   color: Color(0x5077d5bf),
-                  size: 70,
+                  size: 107,
                 ),
               ),
               const PositionedDirectional(
-                bottom: 58,
+                bottom: 142,
                 end: 24,
                 child: Icon(
                   Icons.menu_book_outlined,
                   color: Color(0x4677d5bf),
-                  size: 73,
+                  size: 91,
                 ),
               ),
               SafeArea(
@@ -82,7 +87,8 @@ class _SplashScreenState extends State<SplashScreen>
                         constraints: BoxConstraints(
                           minHeight: math.max(0, constraints.maxHeight - 28),
                         ),
-                        child: Center(
+                        child: Align(
+                          alignment: const Alignment(0, -.38),
                           child: Opacity(
                             opacity: entrance,
                             child: Transform.translate(
@@ -119,7 +125,7 @@ class _SplashTitles extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       const UniversityMark(
-        size: 136,
+        size: 153,
         label: 'جامعة الأقصى · Al-Aqsa University',
       ),
       const SizedBox(height: 6),
@@ -193,7 +199,7 @@ class _SplashTitles extends StatelessWidget {
           color: light,
         ),
       ),
-      const SizedBox(height: 26),
+      const SizedBox(height: 29),
       ExcludeSemantics(
         child: AnimatedBuilder(
           animation: phase,

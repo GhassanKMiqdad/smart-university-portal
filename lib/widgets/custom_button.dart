@@ -9,21 +9,29 @@ class CustomButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.primary = false,
+    this.compact = false,
   });
 
   final String label;
   final VoidCallback onPressed;
   final IconData? icon;
   final bool primary;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) => FilledButton(
     onPressed: onPressed,
     style: FilledButton.styleFrom(
-      backgroundColor: primary ? null : const Color(0xff206456),
+      backgroundColor: primary
+          ? const Color(0xffffce61)
+          : const Color(0xff206456),
       foregroundColor: primary ? deep : light,
-      minimumSize: const Size(48, 48),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      minimumSize: Size(48, compact ? 27 : 48),
+      visualDensity: compact ? VisualDensity.compact : null,
+      textStyle: compact
+          ? const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)
+          : null,
+      padding: EdgeInsets.symmetric(horizontal: 11, vertical: compact ? 3 : 9),
       side: BorderSide(color: primary ? warm : const Color(0xff619989)),
     ),
     child: Row(
