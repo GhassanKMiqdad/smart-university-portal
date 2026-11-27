@@ -44,37 +44,7 @@ class _SplashScreenState extends State<SplashScreen>
             fit: StackFit.expand,
             children: [
               AnimatedBackground(phase: phase, splash: true),
-              Positioned(
-                left: -8,
-                bottom: 26 + phase * 12,
-                child: const Opacity(
-                  opacity: .79,
-                  child: PortalArt(
-                    'splash_campus',
-                    size: 253,
-                    width: 338,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
-              const PositionedDirectional(
-                top: 30,
-                end: 7,
-                child: Icon(
-                  Icons.school_outlined,
-                  color: Color(0x5077d5bf),
-                  size: 107,
-                ),
-              ),
-              const PositionedDirectional(
-                bottom: 142,
-                end: 24,
-                child: Icon(
-                  Icons.menu_book_outlined,
-                  color: Color(0x4677d5bf),
-                  size: 91,
-                ),
-              ),
+              _SplashDecoration(phase: phase),
               SafeArea(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
@@ -88,7 +58,7 @@ class _SplashScreenState extends State<SplashScreen>
                           minHeight: math.max(0, constraints.maxHeight - 28),
                         ),
                         child: Align(
-                          alignment: const Alignment(0, -.38),
+                          alignment: const Alignment(0, -.32),
                           child: Opacity(
                             opacity: entrance,
                             child: Transform.translate(
@@ -114,6 +84,80 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
+class _SplashDecoration extends StatelessWidget {
+  const _SplashDecoration({required this.phase});
+
+  final double phase;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final width = constraints.maxWidth;
+      final height = constraints.maxHeight;
+      final scale = math.min(width / 490, height / 750);
+      final drift = math.sin(phase * math.pi * 2) * 2;
+      return IgnorePointer(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned(
+              left: 0,
+              top: 0,
+              child: PortalArt(
+                'splash_upper_ribbons',
+                width: 292 * scale,
+                size: 238 * scale,
+                fit: BoxFit.fill,
+              ),
+            ),
+            Positioned(
+              right: 0,
+              top: height * .041 - drift,
+              child: PortalArt(
+                'splash_cap',
+                width: 194 * scale,
+                size: 165 * scale,
+                fit: BoxFit.fill,
+              ),
+            ),
+            Positioned(
+              left: 0,
+              bottom: height * .12 + drift,
+              child: PortalArt(
+                'splash_campus',
+                width: 361 * scale,
+                size: 271 * scale,
+                fit: BoxFit.fill,
+              ),
+            ),
+            Positioned(
+              right: 0,
+              bottom: height * .20 - drift,
+              child: PortalArt(
+                'splash_book',
+                width: 148 * scale,
+                size: 109 * scale,
+                fit: BoxFit.fill,
+              ),
+            ),
+            Positioned(
+              bottom: -2,
+              left: 0,
+              right: 0,
+              child: PortalArt(
+                'splash_lower_ribbons',
+                width: width,
+                size: height * .216,
+                fit: BoxFit.fill,
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
 class _SplashTitles extends StatelessWidget {
   const _SplashTitles({required this.phase, required this.reduced});
 
@@ -126,6 +170,7 @@ class _SplashTitles extends StatelessWidget {
     children: [
       const UniversityMark(
         size: 153,
+        halo: true,
         label: 'جامعة الأقصى · Al-Aqsa University',
       ),
       const SizedBox(height: 6),
@@ -134,7 +179,8 @@ class _SplashTitles extends StatelessWidget {
         textDirection: TextDirection.rtl,
         style: TextStyle(
           fontFamily: 'Cairo',
-          fontSize: 19,
+          fontSize: 23,
+          height: 1.12,
           fontWeight: FontWeight.w800,
           color: light,
         ),
@@ -144,12 +190,13 @@ class _SplashTitles extends StatelessWidget {
         textDirection: TextDirection.ltr,
         style: TextStyle(
           fontFamily: 'Plus Jakarta Sans',
-          fontSize: 15,
+          fontSize: 18,
+          height: 1.12,
           fontWeight: FontWeight.w800,
           color: light,
         ),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 10),
       Container(
         width: 78,
         height: 2,
@@ -159,7 +206,7 @@ class _SplashTitles extends StatelessWidget {
           ),
         ),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 10),
       const Text(
         'البوابة الجامعية الذكية',
         textDirection: TextDirection.rtl,
@@ -199,7 +246,7 @@ class _SplashTitles extends StatelessWidget {
           color: light,
         ),
       ),
-      const SizedBox(height: 29),
+      const SizedBox(height: 24),
       ExcludeSemantics(
         child: AnimatedBuilder(
           animation: phase,

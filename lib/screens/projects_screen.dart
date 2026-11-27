@@ -37,7 +37,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 CampusHero(
                   title: context.tr('Student Projects', 'مشاريع الطلبة'),
                   subtitle: context.tr(
-                    'Sample software engineering concepts',
+                    'Sample Projects for\nSoftware Engineering Students',
                     'أفكار توضيحية في هندسة البرمجيات',
                   ),
                   icon: Icons.layers_rounded,
@@ -54,17 +54,37 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                     children: [
                       for (final category in [null, ...ProjectCategory.values])
                         ChoiceChip(
-                          label: Text(
-                            category?.label.of(context) ??
-                                context.tr('All', 'الكل'),
+                          label: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                _filterIcon(category),
+                                size: 11,
+                                color: category == _category ? warm : mint,
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                category?.label.of(context) ??
+                                    context.tr('All', 'الكل'),
+                              ),
+                            ],
                           ),
-                          selectedColor: emerald,
+                          backgroundColor: const Color(0xff145452),
+                          selectedColor: const Color(0xff084a33),
+                          side: BorderSide(
+                            color: category == _category
+                                ? warm
+                                : const Color(0xff69b5a4),
+                          ),
+                          elevation: category == _category ? 4 : 1,
+                          shadowColor: const Color(0xff58a38b),
+                          selectedShadowColor: warm,
                           labelStyle: const TextStyle(
                             fontSize: 9,
                             fontWeight: FontWeight.w800,
                           ),
                           visualDensity: VisualDensity.compact,
-                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          padding: EdgeInsets.zero,
                           labelPadding: const EdgeInsets.symmetric(
                             horizontal: 6,
                           ),
@@ -115,6 +135,15 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       ),
     );
   }
+
+  IconData _filterIcon(ProjectCategory? category) => switch (category) {
+    null => Icons.grid_view_rounded,
+    ProjectCategory.mobile => Icons.phone_android,
+    ProjectCategory.web => Icons.language_rounded,
+    ProjectCategory.ai => Icons.memory_rounded,
+    ProjectCategory.data => Icons.storage_rounded,
+    ProjectCategory.others => Icons.more_horiz_rounded,
+  };
 
   Widget _tile(BuildContext context, CatalogItem item, bool dense) {
     final index = projects.indexOf(item);

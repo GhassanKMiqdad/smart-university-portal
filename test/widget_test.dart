@@ -205,6 +205,23 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Home controls show the third spotlight and rotate project previews',
+    (tester) async {
+      await mount(tester, reduced: true);
+      await tester.ensureVisible(find.byTooltip('Project previews 2'));
+      await tester.tap(find.byTooltip('Project previews 2'));
+      await tester.pump();
+      expect(find.text('Sofra'), findsOneWidget);
+      await tester.ensureVisible(find.byTooltip('Technology spotlight'));
+      await tester.tap(find.byTooltip('Technology spotlight'));
+      await tester.pump();
+      await tester.tap(find.text('Explore Technologies'));
+      await tester.pump();
+      expect(find.text('Search for a technology…'), findsOneWidget);
+    },
+  );
+
   testWidgets('Arabic changes direction and persists when remounting', (
     tester,
   ) async {

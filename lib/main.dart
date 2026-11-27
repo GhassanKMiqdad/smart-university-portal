@@ -129,6 +129,7 @@ class _PortalShellState extends State<_PortalShell> {
   Widget _screen(PortalTab tab) => switch (tab) {
     PortalTab.home => HomeScreen(
       onServices: () => _select(PortalTab.services),
+      onTechnologies: () => _select(PortalTab.technologies),
       onProjects: () => _select(PortalTab.projects),
     ),
     PortalTab.services => const ServicesScreen(),
@@ -216,7 +217,9 @@ class _PortalShellState extends State<_PortalShell> {
                       Positioned(
                         left: 13,
                         right: 13,
-                        bottom: 14 + MediaQuery.paddingOf(context).bottom,
+                        bottom:
+                            _current.clearance +
+                            MediaQuery.paddingOf(context).bottom,
                         child: Align(
                           alignment: Alignment.bottomCenter,
                           child: ConstrainedBox(

@@ -25,12 +25,12 @@ class AnimatedBackground extends StatelessWidget {
         CustomPaint(painter: _Ribbons(phase, splash, home)),
         if (!splash) ...[
           const Positioned(
-            top: -6,
+            top: 0,
             left: 0,
             child: PortalArt(
               'leaves_top',
-              size: 42,
-              width: 227,
+              size: 82,
+              width: 191,
               fit: BoxFit.fill,
             ),
           ),
@@ -82,71 +82,64 @@ class _Ribbons extends CustomPainter {
       bounds,
       Paint()
         ..shader =
-            (home
+            (splash
                     ? const LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Color(0xff043936),
-                          Color(0xff07453d),
-                          Color(0xffd8f0ec),
-                          Color(0xffe5f6f6),
-                          Color(0xffa2d8d4),
-                          Color(0xff085a48),
-                          deep,
+                          Color(0xff00271f),
+                          Color(0xff03392a),
+                          Color(0xff023c2e),
+                          Color(0xff086954),
+                          Color(0xff00392a),
                         ],
-                        stops: [0, .27, .47, .77, .88, .94, 1],
+                        stops: [0, .30, .54, .78, 1],
                       )
-                    : const RadialGradient(
-                        center: Alignment(.38, .05),
-                        radius: .94,
+                    : home
+                    ? const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
                         colors: [
-                          Color(0xff08766a),
-                          Color(0xff03504a),
-                          Color(0xff022522),
+                          Color(0xff003135),
+                          Color(0xff034c43),
+                          Color(0xff062f28),
+                          Color(0xffd3ebea),
+                          Color(0xffe8f7f8),
+                          Color(0xffb4d9d4),
+                          Color(0xff084e42),
                           deep,
                         ],
-                        stops: [0, .51, .89, 1],
+                        stops: [0, .19, .32, .46, .73, .875, .945, 1],
+                      )
+                    : const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Color(0xff004148),
+                          Color(0xff043937),
+                          Color(0xff032d29),
+                          Color(0xff004c44),
+                          Color(0xff002b24),
+                        ],
+                        stops: [0, .24, .52, .78, 1],
                       ))
                 .createShader(bounds),
     );
     final wave = math.sin(phase * math.pi * 2) * size.height * .012;
     final w = size.width;
     final h = size.height;
-    if (splash) {
-      _ribbon(
-        canvas,
-        bounds,
-        Path()
-          ..moveTo(-8, h * .25 + wave)
-          ..cubicTo(w * .10, h * .13, w * .18, h * .05, w * .44, -20)
-          ..lineTo(w * .31, -20)
-          ..cubicTo(w * .21, h * .026, w * .04, h * .15, -8, h * .25)
-          ..close(),
-        true,
-      );
-      _ribbon(
-        canvas,
-        bounds,
-        Path()
-          ..moveTo(-8, h * .28 + wave)
-          ..cubicTo(w * .22, h * .23, w * .22, h * .08, w * .58, -12)
-          ..lineTo(w * .48, -12)
-          ..cubicTo(w * .14, h * .065, w * .10, h * .14, -8, h * .28)
-          ..close(),
-        false,
-      );
-    }
-    for (var i = 0; i < 3; i++) {
-      final y = h * (splash ? .92 : .93) + i * 14.0 + wave;
-      final path = Path()
-        ..moveTo(-9, y + 31)
-        ..cubicTo(w * .18, y - 34, w * .46, y - 30, w * .62, y - 11)
-        ..quadraticBezierTo(w * .86, y + 11, w + 9, y - 26 - i * 13)
-        ..lineTo(w + 9, y - 22 - i * 12)
-        ..cubicTo(w * .72, y + 19, w * .36, y - 24, -9, y + 40)
-        ..close();
-      _ribbon(canvas, bounds, path, i == 1);
+    if (!splash) {
+      for (var i = 0; i < 3; i++) {
+        final y = h * .919 + i * 14.0 + wave;
+        final path = Path()
+          ..moveTo(-9, y + 31)
+          ..cubicTo(w * .18, y - 34, w * .46, y - 30, w * .62, y - 11)
+          ..quadraticBezierTo(w * .86, y + 11, w + 9, y - 26 - i * 13)
+          ..lineTo(w + 9, y - 22 - i * 12)
+          ..cubicTo(w * .72, y + 19, w * .36, y - 24, -9, y + 40)
+          ..close();
+        _ribbon(canvas, bounds, path, i == 1);
+      }
     }
     for (var i = 0; i < 24; i++) {
       final x = w * ((i * 73 % 103) / 103);

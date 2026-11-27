@@ -24,14 +24,14 @@ English and Arabic use local strings, Cairo and Plus Jakarta Sans, directional a
 | Screen | Implemented motion |
 |---|---|
 | Splash | Three-second timer, staged fade/scale/slide, waving dots, particles and animated emerald/gold ribbons. |
-| Home | Two locally controlled hero slides, scroll parallax, 1,800 ms count-up, staged Bento and project reveals and heart bounce. |
+| Home | Three locally controlled hero slides, scroll parallax, 1,800 ms count-up, staged Bento and project reveals and heart bounce. |
 | Services | Hero illustration float, staggered cards, hover and touch perspective tilt, ripple, static border glow and perspective detail dialog. |
 | Technologies | Floating code hero, separate illuminated podium designs, grid reveal, press/hover tilt and perspective detail transition. |
 | Projects | Floating academic project hero, scroll-linked artwork displacement, card tilt/reveal and shared-element art transitions on details. |
 | Profile | Gold sweep on portrait and certificates, staged skill chips and Material press feedback for contact/CV actions. |
 | Shell | Sliding 400 ms gold-bordered tab pill, icon scale bounce, haptic selection on supporting devices, 450 ms page fade/slide and retained tab state. |
 
-The illustrations combine crops from approved artwork, a generated campus scene and Blender renders. The application animates rendered layers in 2.5D. The production motion uses a planar perspective reveal in place of runtime model rotation, a shimmer sweep in place of an orbiting portrait border, and normal button press feedback for the unavailable CV. Continuous float is limited to selected hero artwork. Hidden tabs disable tickers. Reduced motion removes the decorative loops and transitions while keeping the splash timing. Frame rate and native device performance were not measured.
+The illustrations combine crops from approved artwork, a generated campus scene, independent generated neon catalog artwork and Blender renders. The application animates rendered layers in 2.5D. The production motion uses a planar perspective reveal in place of runtime model rotation, a shimmer sweep in place of an orbiting portrait border, and normal button press feedback for the unavailable CV. Continuous float is limited to selected hero artwork. Hidden tabs disable tickers. Reduced motion removes the decorative loops and transitions while keeping the splash timing. Frame rate and native device performance were not measured.
 
 ## Visual comparison
 
@@ -39,14 +39,29 @@ The revised screens were captured in Chromium at 390 × 700, the phone aspect ra
 
 | Reference | Matched composition | Differences |
 |---|---|---|
-| Splash | Original emblem, sloping emerald and gold ribbons, teal campus silhouette, bilingual type and three dots. | Live typography and individually drawn ribbons differ at the pixel level. |
-| Home | Full-width illustrated entrance, four glass quick links, white-to-mint lower page, large student statistic and pale Bento tiles, three illustrated project cards. | Six required demo statistics. The reference's extra Academic Systems card is omitted. |
+| Splash | Original emblem with a soft halo, masked artwork for the sloping emerald and gold ribbons and outline motifs, teal campus silhouette, bilingual type and three dots. | Live typography, particle positions and the animation phase differ at the pixel level. |
+| Home | Full-width illustrated entrance, four glass quick links, white-to-mint lower page, large student statistic with the decorative skyline and pale Bento tiles, three illustrated project cards. | Six required demo statistics. The reference's extra Academic Systems card is omitted. |
 | Services | Gate and book-stack hero, search with a separate sort control, eight compact illuminated cards in two columns at the reference width. | Assigned topics replace the three conflicting mockup topics. Cards and artwork for those entries use the required subjects. |
-| Technologies | Code-laptop hero, search with a separate sort control, and ten compact podium cards, with Flutter and Dart first and Java and Python last. | Six alternate reference topics are replaced by the remaining required ones. Some use original Blender renders. |
+| Technologies | Code-laptop hero, search with a separate sort control, and ten compact podium cards, with Flutter and Dart first and Java and Python last. | Six alternate reference topics are replaced by the remaining required ones. The substituted topics have separate neon podium illustrations of the required subjects. |
 | Projects | Academic hero, four actual catalog metrics, six filter pills, numbered art cards, and functional favorite controls. Two cards share each list row at the reference width. | Metrics describe local catalog data. Thumbnails use cropped illustration layers and content is labeled as examples. |
 | Profile | Gold portrait frame, campus header, gold CV action, edit button, About card, four compact metrics, skill chips, three example certificate cards and contact strip. | Uses an anonymous portrait, meaningful local counts, sample certificates and the assignment's contact actions. |
 
-The application respects the approved visual composition and the assignment's substitutions, with differences in text, shape and lighting caused by the live controls and available source artwork. The OS supplies status indicators on mobile.
+This iteration preserves the assignment labels exactly, as confirmed before implementation. It adjusts the illumination of the shared glass controls, gives each floating navigation bar the corresponding reference clearance, and restores the icon and label pattern of the project filters. Live controls and independently layered artwork retain differences in text, shapes and lighting. The OS supplies status indicators on mobile.
+
+### Measured difference from the reference exports
+
+The approved PNG and rendered screen were compared at 390 × 700 using Lanczos resizing for the reference. Mean absolute RGB difference averages the per-channel error on a 0–255 scale. Zero would indicate pixel equality. The metric includes differences in reference wording and portrait artwork. It is not a visual-match percentage.
+
+| Screen | Previous capture at `6d4f101` | Refined capture |
+|---|---:|---:|
+| Splash | 32.70 | 18.16 |
+| Home | 57.32 | 47.88 |
+| Services | 48.91 | 45.59 |
+| Technologies | 52.22 | 48.95 |
+| Projects | 56.02 | 53.66 |
+| Profile | 48.85 | 45.73 |
+
+The light band of the Services dock occupies rows 625–676 in both images under the same brightness test. The Technologies and Projects docks align within two rows at their bright-band edges. Pixel equality across complete screens requires a reference using the approved assignment labels and profile imagery. The originals use conflicting labels and a concept portrait and are retained unmodified for comparison.
 
 ## Verification
 
@@ -59,7 +74,7 @@ Checks were run on Debian 13 with Flutter 3.50.1, Dart 3.14.0, Blender 4.3.2, Ch
 | `flutter pub get` | PASS. Resolved dependencies committed in `pubspec.lock`. |
 | `dart format --output=none --set-exit-if-changed lib test` | PASS, 28 files checked, 0 changed. |
 | `flutter analyze --no-pub` | PASS, zero issues. |
-| `flutter test --no-pub --reporter expanded` | PASS, 19 passed and 0 failed. The revision adds coverage for global search and project favorites. Font-scaled header and navigation overflow surfaced during the redesign and was fixed before the final run. |
+| `flutter test --no-pub --reporter expanded` | PASS, 20 passed and 0 failed. Coverage includes global search, project favorites, the third Home spotlight and project preview paging. Both locales and larger text are checked. |
 | `flutter build web --no-pub --no-web-resources-cdn --no-wasm-dry-run` | PASS, output `build/web/`. |
 | `python tool/browser_verify.py` against the local web build | PASS, all five tabs in both languages, Arabic preference survived reload, and Arabic tabs navigated at 320, 360, 390 and 430 px, landscape and desktop. Eleven 390 × 700 captures saved, with zero browser errors or external asset requests on the final run. |
 | `flutter build apk --debug --target-platform android-arm64 --no-pub` | PASS, Android ARM64 debug APK. The full multi-ABI build exceeded disk capacity. The ARM64 build completed using temporary RAM-backed intermediates. |

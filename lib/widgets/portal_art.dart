@@ -12,6 +12,7 @@ const _referenceArt = {
   'home_library_project',
   'home_vision',
   'home_students',
+  'home_students_city',
   'home_courses',
   'home_departments',
   'home_labs',
@@ -40,7 +41,23 @@ const _referenceArt = {
   'registration',
   'sofra',
   'splash_campus',
+  'splash_upper_ribbons',
+  'splash_lower_ribbons',
+  'splash_cap',
+  'splash_book',
   'vision',
+  'technologies_hero',
+};
+
+const _neonArt = {
+  'advising',
+  'ai',
+  'cloud',
+  'complaints',
+  'cybersecurity',
+  'database',
+  'networking',
+  'scholarships',
   'web',
 };
 
@@ -66,6 +83,8 @@ class PortalArt extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = _referenceArt.contains(id)
         ? 'reference_$id.webp'
+        : _neonArt.contains(id)
+        ? 'neon_$id.webp'
         : id == 'cinematic_campus'
         ? '$id.webp'
         : '$id.png';
@@ -112,10 +131,10 @@ class CampusHero extends StatelessWidget {
         final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
         final artHeight =
             (home
-                ? 154.0
+                ? 151.0
                 : art == 'projects_hero'
                 ? 113.0
-                : art == 'web'
+                : art == 'technologies_hero'
                 ? 121.0
                 : 131.0) +
             (scale - 1).clamp(0.0, 2.5) * 68;
@@ -185,7 +204,7 @@ class CampusHero extends StatelessWidget {
               Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(
                   home ? 22 : 18,
-                  home ? 14 : 12,
+                  home ? 23 : 12,
                   10,
                   13,
                 ),
@@ -222,13 +241,28 @@ class CampusHero extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text.rich(
-                            _title(title),
-                            style: typography.headlineLarge?.copyWith(
-                              fontSize: home ? 23 : 25,
-                              height: 1,
-                            ),
-                            semanticsLabel: title,
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text.rich(
+                                  _title(title),
+                                  style: typography.headlineLarge?.copyWith(
+                                    fontSize: home ? 23 : 25,
+                                    height: 1,
+                                  ),
+                                  semanticsLabel: title,
+                                ),
+                              ),
+                              if (home && art == 'campus') ...[
+                                const SizedBox(width: 5),
+                                const Icon(
+                                  Icons.waving_hand_rounded,
+                                  color: warm,
+                                  size: 19,
+                                ),
+                              ],
+                            ],
                           ),
                           const SizedBox(height: 4),
                           SizedBox(

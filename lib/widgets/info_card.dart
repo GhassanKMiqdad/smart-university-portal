@@ -57,16 +57,34 @@ class InfoCard extends StatelessWidget {
         pale: !large,
         padding: const EdgeInsets.all(6),
         child: large
-            ? ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 113),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    PortalArt(art, size: 58, width: 95),
-                    value,
-                    caption,
-                  ],
-                ),
+            ? Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  const Positioned(
+                    left: -7,
+                    right: -7,
+                    bottom: -6,
+                    child: PortalArt(
+                      'home_students_city',
+                      size: 23,
+                      fit: BoxFit.fill,
+                    ),
+                  ),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 113),
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 11),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          PortalArt(art, size: 58, width: 95),
+                          value,
+                          caption,
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               )
             : Row(
                 children: [

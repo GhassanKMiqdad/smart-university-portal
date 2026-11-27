@@ -63,17 +63,17 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       : context.tr('Technologies', 'التقنيات'),
                   subtitle: _services
                       ? context.tr(
-                          'Your academic services in one place',
+                          'All Your Academic Needs\nin One Place',
                           'خدماتك الأكاديمية في مكان واحد',
                         )
                       : context.tr(
-                          'Core technologies for academic projects',
+                          'The Core Technologies of\nOur Academic Projects',
                           'التقنيات الأساسية للمشاريع الأكاديمية',
                         ),
                   icon: _services
                       ? Icons.grid_view_rounded
                       : Icons.code_rounded,
-                  art: _services ? 'services_hero' : 'web',
+                  art: _services ? 'services_hero' : 'technologies_hero',
                 ),
                 const SizedBox(height: 4),
                 Padding(

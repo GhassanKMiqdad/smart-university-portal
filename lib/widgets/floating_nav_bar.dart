@@ -6,16 +6,21 @@ import '../l10n/portal_strings.dart';
 import '../theme/portal_theme.dart';
 
 enum PortalTab {
-  home(Icons.home_outlined, TextPair('Home', 'الرئيسية')),
-  services(Icons.grid_view_rounded, TextPair('Services', 'الخدمات')),
-  technologies(Icons.code_rounded, TextPair('Technologies', 'التقنيات')),
-  projects(Icons.layers_outlined, TextPair('Projects', 'المشاريع')),
-  profile(Icons.person_outline_rounded, TextPair('Profile', 'الملف الشخصي'));
+  home(Icons.home_outlined, TextPair('Home', 'الرئيسية'), 16),
+  services(Icons.grid_view_rounded, TextPair('Services', 'الخدمات'), 22),
+  technologies(Icons.code_rounded, TextPair('Technologies', 'التقنيات'), 31),
+  projects(Icons.layers_outlined, TextPair('Projects', 'المشاريع'), 24),
+  profile(
+    Icons.person_outline_rounded,
+    TextPair('Profile', 'الملف الشخصي'),
+    26,
+  );
 
-  const PortalTab(this.icon, this.label);
+  const PortalTab(this.icon, this.label, this.clearance);
 
   final IconData icon;
   final TextPair label;
+  final double clearance;
 }
 
 class FloatingNavBar extends StatelessWidget {
@@ -42,7 +47,7 @@ class FloatingNavBar extends StatelessWidget {
             blurRadius: 22,
             offset: Offset(0, 7),
           ),
-          BoxShadow(color: Color(0x4d67dcb3), blurRadius: 13),
+          BoxShadow(color: Color(0x9688f0cf), blurRadius: 14),
         ],
       ),
       child: ClipRRect(
@@ -59,25 +64,34 @@ class FloatingNavBar extends StatelessWidget {
                 ),
             decoration: BoxDecoration(
               borderRadius: radius,
-              border: Border.all(color: const Color(0xffe5fdf1), width: 1.2),
+              border: Border.all(color: const Color(0xffe9fff1), width: 1.7),
               gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
                 colors: [
-                  Color(0xf5ddf5e9),
-                  Color(0xec95c8b9),
-                  Color(0xf0e0efe1),
+                  Color(0xffe3f7ec),
+                  Color(0xe49dc8c2),
+                  Color(0xffd7ebe3),
+                  Color(0xffb9dbce),
                 ],
+                stops: [0, .42, .74, 1],
               ),
             ),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final width = constraints.maxWidth / PortalTab.values.length;
+                final widthWithGlow = width + 4;
+                final offset = (current.index * width - 2).clamp(
+                  0.0,
+                  constraints.maxWidth - widthWithGlow,
+                );
                 return Stack(
                   children: [
                     AnimatedPositionedDirectional(
                       duration: motion,
                       curve: Curves.easeOutCubic,
-                      start: current.index * width,
-                      width: width,
+                      start: offset,
+                      width: widthWithGlow,
                       top: 0,
                       bottom: 0,
                       child: DecoratedBox(
@@ -85,10 +99,16 @@ class FloatingNavBar extends StatelessWidget {
                           borderRadius: BorderRadius.circular(30),
                           border: Border.all(color: warm, width: 1.9),
                           gradient: const LinearGradient(
-                            colors: [Color(0xff128b69), emerald, deep],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Color(0xff0a654c),
+                              deep,
+                              Color(0xff0d6443),
+                            ],
                           ),
                           boxShadow: const [
-                            BoxShadow(color: Color(0x9cd4af37), blurRadius: 9),
+                            BoxShadow(color: Color(0xfff5ca56), blurRadius: 10),
                           ],
                         ),
                       ),
@@ -133,7 +153,9 @@ class FloatingNavBar extends StatelessWidget {
                                               tab.label.of(context),
                                               style: TextStyle(
                                                 fontSize: 10,
-                                                fontWeight: FontWeight.w800,
+                                                fontWeight: tab == current
+                                                    ? FontWeight.w800
+                                                    : FontWeight.w600,
                                                 color: tab == current
                                                     ? light
                                                     : ink,

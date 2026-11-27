@@ -26,20 +26,23 @@ The web loader serves fallback fonts from the same origin. The four Noto fonts w
 
 ## Illustrations
 
-The app combines isolated scenery and objects from the user-approved design images, one independent ImageGen campus scene, and the original Blender assets. The generated campus scene is fictional. Brand-inspired marks are illustrative and their trademarks belong to their respective owners.
+The app combines isolated scenery and objects from the user-approved design images, one independent ImageGen campus scene, and a generated sheet of neon academic icons, and the original Blender assets. The generated campus scene is fictional. Brand-inspired marks are illustrative and their trademarks belong to their respective owners.
 
 | Path | Origin and permission | App placement |
 |---|---|---|
-| `assets/illustrations/reference_campus.webp`, `reference_splash_campus.webp` | Masked artwork from the user-approved Home and Splash concepts | Home hero and splash scenery |
+| `assets/illustrations/reference_campus.webp`, `reference_splash_campus.webp` | Masked artwork from the user-approved Home and Splash concepts with a softened campus edge | Home hero and splash scenery |
+| `assets/illustrations/reference_splash_upper_ribbons.webp`, `reference_splash_lower_ribbons.webp`, `reference_splash_cap.webp`, `reference_splash_book.webp` | Isolated masks of the approved gold and emerald ribbons and academic outline artwork. Each panel is clipped to its decorative region. | Splash background layers |
 | `assets/illustrations/reference_leaves_*.webp` | Masked foliage detail from the approved Services concept | App shell edges |
-| `assets/illustrations/reference_services_hero.webp`, `reference_web.webp`, `reference_projects_hero.webp`, `reference_academic.webp` | Isolated education props and decorative elements from approved Services, Technologies, Projects and Profile concepts | Section heroes and Profile details |
-| `assets/illustrations/reference_home_*.webp` | Individual artwork for six statistics and three project covers from the approved Home concept | Home Bento grid and project previews |
+| `assets/illustrations/reference_services_hero.webp`, `reference_technologies_hero.webp`, `reference_projects_hero.webp`, `reference_academic.webp` | Isolated education props and decorative elements from approved Services, Technologies, Projects and Profile concepts | Section heroes and Profile details |
+| `assets/illustrations/reference_home_*.webp` | Individual artwork for six statistics and three project covers from the approved Home concept, including the decorative student-card skyline | Home Bento grid and project previews |
 | `assets/illustrations/reference_{registration,library,learning,exams,certificates}.webp` | Isolated props from the approved Services concept | Services cards and Home quick links |
 | `assets/illustrations/reference_{flutter,dart,java,python}.webp` | Isolated holographic technology illustrations from the approved Technologies concept | Technology cards, skill chips and example certificates |
 | `assets/illustrations/reference_{sofra,vision,ai_learning,finance,goalzone,commerce,library_project,cowork,nesthire,portal}.webp` | Isolated project artwork from the approved Projects concept | Project cards and details |
-| `assets/illustrations/cinematic_campus.webp` | Generated for this revision with ImageGen, using the approved Home scene to guide the composition | Shared hero scene and Profile background |
+| `assets/illustrations/cinematic_campus.webp` | Generated with ImageGen using the approved Home scene to guide the composition | Shared hero scene and Profile background |
+| `assets/illustrations/neon_{advising,scholarships,complaints}.webp` | Independent ImageGen illustrations for the assignment's three added service subjects, isolated from a generated sheet and alpha-masked. | Services cards and details |
+| `assets/illustrations/neon_{database,web,networking,ai,cybersecurity,cloud}.webp` | Independent ImageGen technology illustrations on illuminated podiums, isolated from the same generated sheet and alpha-masked. | Technology cards and details, with selected use in Profile |
 
-`tool/extract_reference_art.py` reproduces the masked crops from the original review assets. The Flutter app supplies the controls, typography, layout and transitions. The original Blender source below can be regenerated with `tool/render_art.py`. Its PNGs are preserved as source assets. The roster of required services and topics uses the Blender artwork wherever the approved references lack a corresponding illustration.
+`tool/extract_reference_art.py` reproduces the masked crops from the original review assets. The Flutter app supplies the controls, typography, layout and transitions. The original Blender source below can be regenerated with `tool/render_art.py`. Its PNGs are preserved as source assets. The new neon illustrations preserve the required subjects in the lighting style of the approved references. The original Blender avatar remains the Profile placeholder.
 
 | Path | Artwork | Usage |
 |---|---|---|

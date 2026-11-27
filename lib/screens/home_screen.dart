@@ -17,10 +17,12 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.onServices,
     required this.onProjects,
+    required this.onTechnologies,
   });
 
   final VoidCallback onServices;
   final VoidCallback onProjects;
+  final VoidCallback onTechnologies;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -28,7 +30,14 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _parallax = ValueNotifier<double>(0);
-  bool _secondHero = false;
+  int _spotlightPage = 0;
+  int _projectsPage = 0;
+
+  static const _projectPreviews = [
+    [5, 6, 1],
+    [0, 2, 3],
+    [4, 8, 9],
+  ];
 
   @override
   void dispose() {
@@ -54,79 +63,82 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             ValueListenableBuilder(
               valueListenable: _parallax,
-              builder: (context, displacement, _) => CampusHero(
-                title: _secondHero
-                    ? context.tr('Student Projects', 'مشاريع الطلبة')
-                    : context.tr('Welcome Back', 'أهلًا بعودتك'),
-                subtitle: _secondHero
-                    ? context.tr(
-                        'Explore ten student project concepts',
-                        'استكشف عشر أفكار لمشاريع الطلبة',
-                      )
-                    : context.tr(
-                        'Your academic journey at Al-Aqsa University',
-                        'رحلتك الأكاديمية في جامعة الأقصى',
-                      ),
-                icon: _secondHero ? Icons.layers_rounded : Icons.school_rounded,
-                art: _secondHero ? 'ai_learning' : 'campus',
-                parallax: displacement,
-                action: CustomButton(
-                  label: _secondHero
-                      ? context.tr('Explore Projects', 'استكشف المشاريع')
-                      : context.tr('Explore Services', 'استكشف الخدمات'),
-                  primary: true,
-                  compact: true,
-                  icon: Icons.arrow_forward_rounded,
-                  onPressed: _secondHero
-                      ? widget.onProjects
-                      : widget.onServices,
-                ),
-                footer: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final slide in [false, true])
-                      IconButton(
-                        tooltip: slide
-                            ? context.tr(
-                                'Projects spotlight',
-                                'لمحة عن المشاريع',
-                              )
-                            : context.tr('Campus spotlight', 'لمحة عن الجامعة'),
-                        isSelected: slide == _secondHero,
-                        padding: EdgeInsets.zero,
-                        visualDensity: VisualDensity.compact,
-                        constraints: const BoxConstraints(
-                          minWidth: 32,
-                          minHeight: 30,
-                        ),
-                        iconSize: 8,
-                        onPressed: () => setState(() => _secondHero = slide),
-                        icon: const Icon(
-                          Icons.circle_outlined,
-                          color: mint,
-                          size: 7,
-                        ),
-                        selectedIcon: const Icon(
-                          Icons.circle,
-                          color: warm,
-                          size: 7,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+              builder: (context, displacement, _) {
+                final highlights = [
+                  (
+                    context.tr('Welcome Back', 'أهلًا بعودتك'),
+                    context.tr(
+                      'Your Academic Journey\nat Al-Aqsa University',
+                      'رحلتك الأكاديمية في جامعة الأقصى',
+                    ),
+                    context.tr('Explore Services', 'استكشف الخدمات'),
+                    context.tr('Campus spotlight', 'لمحة عن الجامعة'),
+                    'campus',
+                    Icons.school_rounded,
+                    widget.onServices,
+                  ),
+                  (
+                    context.tr('Student Projects', 'مشاريع الطلبة'),
+                    context.tr(
+                      'Explore ten student project concepts',
+                      'استكشف عشر أفكار لمشاريع الطلبة',
+                    ),
+                    context.tr('Explore Projects', 'استكشف المشاريع'),
+                    context.tr('Projects spotlight', 'لمحة عن المشاريع'),
+                    'ai_learning',
+                    Icons.layers_rounded,
+                    widget.onProjects,
+                  ),
+                  (
+                    context.tr('Campus Technologies', 'تقنيات الجامعة'),
+                    context.tr(
+                      'Explore ten core technologies',
+                      'استكشف عشر تقنيات أساسية',
+                    ),
+                    context.tr('Explore Technologies', 'استكشف التقنيات'),
+                    context.tr('Technology spotlight', 'لمحة عن التقنيات'),
+                    'technologies_hero',
+                    Icons.code_rounded,
+                    widget.onTechnologies,
+                  ),
+                ];
+                final (title, subtitle, actionLabel, _, artwork, icon, onOpen) =
+                    highlights[_spotlightPage];
+                return CampusHero(
+                  title: title,
+                  subtitle: subtitle,
+                  art: artwork,
+                  icon: icon,
+                  parallax: displacement,
+                  action: CustomButton(
+                    label: actionLabel,
+                    primary: true,
+                    compact: true,
+                    icon: Icons.arrow_forward_rounded,
+                    onPressed: onOpen,
+                  ),
+                  footer: _PageDots(
+                    labels: [for (final highlight in highlights) highlight.$4],
+                    current: _spotlightPage,
+                    onSelected: (index) =>
+                        setState(() => _spotlightPage = index),
+                    active: warm,
+                    inactive: mint,
+                  ),
+                );
+              },
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 1),
                   SectionHeading(
                     title: context.tr('Quick Services', 'الخدمات السريعة'),
                     icon: Icons.bolt_rounded,
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final wrap =
@@ -158,7 +170,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                   child: Column(
                                     children: [
-                                      PortalArt(services[index].id, size: 46),
+                                      PortalArt(services[index].id, size: 43),
                                       Text(
                                         services[index].title.of(context),
                                         textAlign: TextAlign.center,
@@ -180,7 +192,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       );
                     },
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 7),
                   SectionHeading(
                     title: context.tr(
                       'University Statistics',
@@ -210,6 +222,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       onPressed: widget.onProjects,
                       style: TextButton.styleFrom(
                         foregroundColor: emerald,
+                        minimumSize: const Size(34, 28),
+                        padding: const EdgeInsets.symmetric(horizontal: 7),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         visualDensity: VisualDensity.compact,
                         textStyle: const TextStyle(
                           fontSize: 10,
@@ -228,7 +243,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          for (final (order, index) in [5, 6, 1].indexed)
+                          for (final (order, index)
+                              in _projectPreviews[_projectsPage].indexed)
                             SizedBox(
                               width:
                                   (constraints.maxWidth - (columns - 1) * 8) /
@@ -238,7 +254,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 child: ProjectTile(
                                   item: projects[index],
                                   compact: true,
-                                  coverArt: 'home_${projects[index].id}',
+                                  coverArt: _projectsPage == 0
+                                      ? 'home_${projects[index].id}'
+                                      : null,
                                   onTap: () => showCatalogDetail(
                                     context,
                                     projects[index],
@@ -251,6 +269,22 @@ class _HomeScreenState extends State<HomeScreen> {
                       );
                     },
                   ),
+                  Center(
+                    child: _PageDots(
+                      labels: [
+                        for (var i = 1; i <= _projectPreviews.length; i++)
+                          context.tr(
+                            'Project previews $i',
+                            'معاينة المشاريع $i',
+                          ),
+                      ],
+                      current: _projectsPage,
+                      onSelected: (index) =>
+                          setState(() => _projectsPage = index),
+                      active: emerald,
+                      inactive: const Color(0xff569185),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -259,6 +293,44 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
+
+class _PageDots extends StatelessWidget {
+  const _PageDots({
+    required this.labels,
+    required this.current,
+    required this.onSelected,
+    required this.active,
+    required this.inactive,
+  });
+
+  final List<String> labels;
+  final int current;
+  final ValueChanged<int> onSelected;
+  final Color active;
+  final Color inactive;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (final (index, label) in labels.indexed)
+        IconButton(
+          tooltip: label,
+          isSelected: index == current,
+          padding: EdgeInsets.zero,
+          visualDensity: VisualDensity.compact,
+          constraints: const BoxConstraints(minWidth: 23, minHeight: 26),
+          onPressed: () => onSelected(index),
+          icon: Icon(
+            Icons.circle,
+            color: inactive.withValues(alpha: .65),
+            size: 7,
+          ),
+          selectedIcon: Icon(Icons.circle, color: active, size: 8),
+        ),
+    ],
+  );
 }
 
 class _StatisticsBento extends StatelessWidget {
