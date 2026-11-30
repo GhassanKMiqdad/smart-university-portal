@@ -1,0 +1,38 @@
+name: smart_university_portal
+description: Bilingual local university portal assignment for Al-Aqsa University.
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: ^3.14.0
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.11.1
+  shared_preferences: ^2.5.3
+  url_launcher: ^6.3.2
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logos/
+    - assets/illustrations/
+    - assets/fonts/Cairo-OFL.txt
+    - assets/fonts/PlusJakartaSans-OFL.txt
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/cairo-400.ttf
+        - asset: assets/fonts/cairo-600.ttf
+          weight: 600
+        - asset: assets/fonts/cairo-800.ttf
+          weight: 800
+    - family: Plus Jakarta Sans
+      fonts:
+        - asset: assets/fonts/jakarta-400.ttf
+        - asset: assets/fonts/jakarta-600.ttf
+          weight: 600
+        - asset: assets/fonts/jakarta-800.ttf
+          weight: 800
