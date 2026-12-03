@@ -24,21 +24,29 @@ class AnimatedBackground extends StatelessWidget {
       children: [
         CustomPaint(painter: _Ribbons(phase, splash, home)),
         if (!splash) ...[
-          const Positioned(
-            top: 0,
-            left: 0,
-            child: PortalArt(
-              'leaves_top',
-              size: 82,
-              width: 191,
-              fit: BoxFit.fill,
+          if (!home) ...[
+            const PositionedDirectional(
+              top: 0,
+              start: 0,
+              child: PortalArt(
+                'leaves_top',
+                size: 82,
+                width: 191,
+                fit: BoxFit.fill,
+                mirror: true,
+              ),
             ),
-          ),
-          const Positioned(
-            top: 20,
-            left: 0,
-            child: PortalArt('leaves_side', size: 63, width: 36),
-          ),
+            const PositionedDirectional(
+              top: 20,
+              start: 0,
+              child: PortalArt(
+                'leaves_side',
+                size: 63,
+                width: 36,
+                mirror: true,
+              ),
+            ),
+          ],
           const Positioned(
             bottom: 0,
             left: 0,
@@ -95,22 +103,6 @@ class _Ribbons extends CustomPainter {
                         ],
                         stops: [0, .30, .54, .78, 1],
                       )
-                    : home
-                    ? const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Color(0xff003135),
-                          Color(0xff034c43),
-                          Color(0xff062f28),
-                          Color(0xffd3ebea),
-                          Color(0xffe8f7f8),
-                          Color(0xffb4d9d4),
-                          Color(0xff084e42),
-                          deep,
-                        ],
-                        stops: [0, .19, .32, .46, .73, .875, .945, 1],
-                      )
                     : const LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
@@ -128,6 +120,14 @@ class _Ribbons extends CustomPainter {
     final wave = math.sin(phase * math.pi * 2) * size.height * .012;
     final w = size.width;
     final h = size.height;
+    if (home) {
+      final upperRibbon = Path()
+        ..moveTo(w * .36, -12)
+        ..cubicTo(w * .61, 17, w * .86, 31, w + 8, 2)
+        ..lineTo(w + 8, -12)
+        ..close();
+      _ribbon(canvas, bounds, upperRibbon, false);
+    }
     if (!splash) {
       for (var i = 0; i < 3; i++) {
         final y = h * .919 + i * 14.0 + wave;

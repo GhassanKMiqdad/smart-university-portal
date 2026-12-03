@@ -32,19 +32,18 @@ class ServiceCard extends StatelessWidget {
                   children: [
                     Icon(_serviceIcon, size: 15, color: mint),
                     const Spacer(),
-                    IconButton(
-                      tooltip: context.tr('Details', 'التفاصيل'),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 22,
-                        minHeight: 20,
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      onPressed: onOpen,
-                      icon: const Icon(
-                        Icons.arrow_circle_right_rounded,
-                        size: 14,
-                        color: Color(0xffa9f2df),
+                    SizedBox(
+                      width: 26,
+                      height: 24,
+                      child: IconButton(
+                        tooltip: context.tr('Details', 'التفاصيل'),
+                        padding: EdgeInsets.zero,
+                        onPressed: onOpen,
+                        icon: const Icon(
+                          Icons.arrow_circle_right_rounded,
+                          size: 15,
+                          color: Color(0xffa9f2df),
+                        ),
                       ),
                     ),
                   ],
@@ -52,8 +51,10 @@ class ServiceCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   item.title.of(context),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w800,
                     height: 1.08,
                   ),
@@ -62,8 +63,10 @@ class ServiceCard extends StatelessWidget {
                 Flexible(
                   child: Text(
                     item.description.of(context),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 8.5,
+                      fontSize: 9.5,
                       color: light,
                       height: 1.2,
                     ),

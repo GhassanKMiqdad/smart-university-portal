@@ -205,22 +205,46 @@ void main() {
     },
   );
 
-  testWidgets(
-    'Home controls show the third spotlight and rotate project previews',
-    (tester) async {
-      await mount(tester, reduced: true);
-      await tester.ensureVisible(find.byTooltip('Project previews 2'));
-      await tester.tap(find.byTooltip('Project previews 2'));
-      await tester.pump();
-      expect(find.text('Sofra'), findsOneWidget);
-      await tester.ensureVisible(find.byTooltip('Technology spotlight'));
-      await tester.tap(find.byTooltip('Technology spotlight'));
-      await tester.pump();
-      await tester.tap(find.text('Explore Technologies'));
-      await tester.pump();
-      expect(find.text('Search for a technology…'), findsOneWidget);
-    },
-  );
+  testWidgets('Home shortcuts reuse project details and the Projects tab', (
+    tester,
+  ) async {
+    await mount(tester, reduced: true);
+    final navTop = tester.getTopLeft(tab('home')).dy;
+    final preview = find.text(projects[5].title.en);
+    await tester.ensureVisible(preview);
+    await tester.tap(preview);
+    await tester.pump();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('Sample project concept'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pump();
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.ensureVisible(find.text('View All'));
+    await tester.tap(find.text('View All'));
+    await tester.pump();
+    expect(find.text('All'), findsOneWidget);
+    expect(tester.getTopLeft(tab('home')).dy, navTop);
+    expect(find.byTooltip('Project previews 2'), findsNothing);
+    expect(find.byTooltip('Technology spotlight'), findsNothing);
+  });
+
+  testWidgets('Profile contact buttons scroll above the floating navigation', (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(bottom: 34);
+    await mount(tester, size: const Size(390, 620), scale: 1.55, reduced: true);
+    await select(tester, 'profile');
+    final scroll = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    scroll.jumpTo(scroll.maxScrollExtent);
+    await tester.pump();
+    expect(
+      tester.getBottomLeft(find.text('University Website')).dy,
+      lessThan(tester.getTopLeft(tab('profile')).dy),
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('Arabic changes direction and persists when remounting', (
     tester,

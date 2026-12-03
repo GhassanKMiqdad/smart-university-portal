@@ -4,11 +4,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../animations/portal_motion.dart';
 import '../data/local_profile.dart';
-import '../data/catalog.dart';
 import '../l10n/portal_strings.dart';
 import '../theme/portal_theme.dart';
 import '../widgets/catalog_detail.dart';
 import '../widgets/custom_button.dart';
+import '../widgets/floating_nav_bar.dart';
 import '../widgets/glass_card.dart';
 import '../widgets/portal_art.dart';
 import '../widgets/section_card.dart';
@@ -135,7 +135,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final type = Theme.of(context).textTheme;
     return SingleChildScrollView(
       key: const PageStorageKey('profile'),
-      padding: const EdgeInsets.only(bottom: 89),
+      padding: EdgeInsets.only(
+        bottom: FloatingNavBar.scrollClearanceOf(context),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -246,17 +248,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           _profile.bio.isEmpty
                               ? exampleBio.of(context)
                               : _profile.bio,
-                          style: const TextStyle(fontSize: 10, height: 1.27),
+                          style: const TextStyle(fontSize: 11, height: 1.35),
                         ),
                       ),
                       const PortalArt('web', size: 51, width: 78),
                     ],
                   ),
-                ),
-                const SizedBox(height: 7),
-                _ProfileMetrics(
-                  skills: _skills.length,
-                  hasBio: _profile.bio.isNotEmpty,
                 ),
                 const SizedBox(height: 7),
                 SectionHeading(
@@ -302,9 +299,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 4),
                 if (profileCertificates.isEmpty)
-                  Text(
-                    context.tr('No certificates added.', 'لم تُضف شهادات بعد.'),
-                    style: const TextStyle(fontSize: 10, color: mint),
+                  GlassCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.workspace_premium_outlined,
+                          size: 21,
+                          color: warm,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            context.tr(
+                              'No certificates added.',
+                              'لم تُضف شهادات بعد.',
+                            ),
+                            style: const TextStyle(fontSize: 11, color: mint),
+                          ),
+                        ),
+                      ],
+                    ),
                   )
                 else
                   GoldSweep(
@@ -318,48 +336,68 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 const SizedBox(height: 8),
-                Stack(
-                  children: [
-                    const PositionedDirectional(
-                      end: -4,
-                      bottom: -12,
-                      child: PortalArt('academic', size: 86, width: 111),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                SectionHeading(
+                  title: context.tr('Contact Me', 'تواصل معي'),
+                  icon: Icons.send_outlined,
+                ),
+                const SizedBox(height: 5),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final showArt =
+                        constraints.maxWidth >= 330 &&
+                        MediaQuery.textScalerOf(context).scale(12) <= 15;
+                    final columns =
+                        MediaQuery.textScalerOf(context).scale(12) > 18 ? 2 : 3;
+                    const gap = 6.0;
+                    final artWidth = showArt ? 95.0 : 0.0;
+                    final buttonWidth =
+                        (constraints.maxWidth -
+                            artWidth -
+                            gap * (columns - 1)) /
+                        columns;
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        SectionHeading(
-                          title: context.tr('Contact Me', 'تواصل معي'),
-                          icon: Icons.send_outlined,
-                        ),
-                        const SizedBox(height: 4),
-                        Wrap(
-                          spacing: 5,
-                          runSpacing: 3,
-                          children: [
-                            _ContactTile(
-                              label: context.tr('Email', 'البريد'),
-                              icon: Icons.mail_outline,
-                              onTap: _email,
-                            ),
-                            _ContactTile(
-                              label: context.tr('Phone', 'الهاتف'),
-                              icon: Icons.phone_outlined,
-                              onTap: _phone,
-                            ),
-                            _ContactTile(
-                              label: context.tr(
-                                'University Website',
-                                'موقع الجامعة',
+                        Expanded(
+                          child: Wrap(
+                            spacing: gap,
+                            runSpacing: gap,
+                            children: [
+                              SizedBox(
+                                width: buttonWidth,
+                                child: _ContactTile(
+                                  label: context.tr('Email', 'البريد'),
+                                  icon: Icons.mail_outline,
+                                  onTap: _email,
+                                ),
                               ),
-                              icon: Icons.language_rounded,
-                              onTap: _website,
-                            ),
-                          ],
+                              SizedBox(
+                                width: buttonWidth,
+                                child: _ContactTile(
+                                  label: context.tr('Phone', 'الهاتف'),
+                                  icon: Icons.phone_outlined,
+                                  onTap: _phone,
+                                ),
+                              ),
+                              SizedBox(
+                                width: buttonWidth,
+                                child: _ContactTile(
+                                  label: context.tr(
+                                    'University Website',
+                                    'موقع الجامعة',
+                                  ),
+                                  icon: Icons.language_rounded,
+                                  onTap: _website,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
+                        if (showArt)
+                          PortalArt('academic', size: 63, width: artWidth),
                       ],
-                    ),
-                  ],
+                    );
+                  },
                 ),
               ],
             ),
@@ -390,75 +428,6 @@ class _ProfileLine extends StatelessWidget {
   );
 }
 
-class _ProfileMetrics extends StatelessWidget {
-  const _ProfileMetrics({required this.skills, required this.hasBio});
-  final int skills;
-  final bool hasBio;
-
-  @override
-  Widget build(BuildContext context) {
-    final values = [
-      (
-        Icons.school_rounded,
-        '$skills',
-        context.tr('Sample skills', 'مهارات نموذجية'),
-      ),
-      (
-        Icons.layers_rounded,
-        '${projects.length}',
-        context.tr('Projects', 'مشاريع'),
-      ),
-      (
-        Icons.workspace_premium_outlined,
-        '${profileCertificates.length}',
-        context.tr('Certificates', 'الشهادات'),
-      ),
-      (
-        Icons.badge_outlined,
-        hasBio ? '1' : '0',
-        context.tr('Personal bio', 'نبذة شخصية'),
-      ),
-    ];
-    return Row(
-      children: [
-        for (final (i, (icon, value, label)) in values.indexed) ...[
-          if (i > 0) const SizedBox(width: 5),
-          Expanded(
-            child: GlassCard(
-              highlight: true,
-              padding: const EdgeInsets.all(4),
-              child: Row(
-                children: [
-                  Icon(icon, size: 15, color: warm),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          value,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13,
-                          ),
-                        ),
-                        Text(
-                          label,
-                          style: const TextStyle(fontSize: 8, height: 1.2),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
 class _ContactTile extends StatelessWidget {
   const _ContactTile({
     required this.label,
@@ -475,11 +444,7 @@ class _ContactTile extends StatelessWidget {
     child: GlassCard(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minWidth: 47,
-          minHeight: 40,
-          maxWidth: 82,
-        ),
+        constraints: const BoxConstraints(minWidth: 47, minHeight: 48),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
@@ -489,7 +454,7 @@ class _ContactTile extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 8),
+              style: const TextStyle(fontSize: 10, height: 1.12),
             ),
           ],
         ),

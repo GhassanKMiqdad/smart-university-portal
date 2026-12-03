@@ -8,6 +8,7 @@ class CustomButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.trailingIcon = false,
     this.primary = false,
     this.compact = false,
   });
@@ -15,6 +16,7 @@ class CustomButton extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
   final IconData? icon;
+  final bool trailingIcon;
   final bool primary;
   final bool compact;
 
@@ -38,8 +40,15 @@ class CustomButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (icon != null) ...[Icon(icon, size: 16), const SizedBox(width: 6)],
+        if (icon != null && !trailingIcon) ...[
+          Icon(icon, size: 16),
+          const SizedBox(width: 6),
+        ],
         Flexible(child: Text(label, textAlign: TextAlign.center)),
+        if (icon != null && trailingIcon) ...[
+          const SizedBox(width: 6),
+          Icon(icon, size: 16),
+        ],
       ],
     ),
   );

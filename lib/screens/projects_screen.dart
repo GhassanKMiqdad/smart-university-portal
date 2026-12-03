@@ -6,7 +6,7 @@ import '../l10n/portal_strings.dart';
 import '../models/catalog_item.dart';
 import '../theme/portal_theme.dart';
 import '../widgets/portal_art.dart';
-import '../widgets/glass_card.dart';
+import '../widgets/floating_nav_bar.dart';
 import '../widgets/project_tile.dart';
 import '../widgets/catalog_detail.dart';
 
@@ -44,8 +44,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   art: 'projects_hero',
                 ),
                 const SizedBox(height: 5),
-                const _ProjectOverview(),
-                const SizedBox(height: 4),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   child: Wrap(
@@ -112,22 +110,29 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           final columns = two ? 2 : 1;
           return ListView.builder(
             key: const PageStorageKey('projects'),
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 93),
+            padding: EdgeInsets.fromLTRB(
+              14,
+              0,
+              14,
+              FloatingNavBar.scrollClearanceOf(context),
+            ),
             itemCount: (items.length / columns).ceil(),
             itemBuilder: (context, row) => Padding(
               padding: const EdgeInsets.only(bottom: 6),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var column = 0; column < columns; column++) ...[
-                    if (column > 0) const SizedBox(width: 6),
-                    Expanded(
-                      child: row * columns + column < items.length
-                          ? _tile(context, items[row * columns + column], two)
-                          : const SizedBox(),
-                    ),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var column = 0; column < columns; column++) ...[
+                      if (column > 0) const SizedBox(width: 6),
+                      Expanded(
+                        child: row * columns + column < items.length
+                            ? _tile(context, items[row * columns + column], two)
+                            : const SizedBox(),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           );
@@ -158,122 +163,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         onSave: () => setState(() {
           if (!_saved.add(item.id)) _saved.remove(item.id);
         }),
-        onTap: () => _open(context, item),
-      ),
-    );
-  }
-
-  void _open(BuildContext context, CatalogItem item) {
-    final reduced = MediaQuery.disableAnimationsOf(context);
-    Navigator.of(context).push(
-      PageRouteBuilder<void>(
-        transitionDuration: reduced
-            ? Duration.zero
-            : const Duration(milliseconds: 450),
-        reverseTransitionDuration: reduced
-            ? Duration.zero
-            : const Duration(milliseconds: 350),
-        pageBuilder: (context, _, _) => Scaffold(
-          appBar: AppBar(title: Text(item.title.of(context))),
-          body: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.all(22),
-              children: [
-                Center(
-                  child: Hero(
-                    tag: 'project-${item.id}',
-                    child: PortalArt(item.id, size: 220),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  context.tr('Sample project concept', 'فكرة مشروع توضيحية'),
-                  style: const TextStyle(color: warm),
-                ),
-                const SizedBox(height: 8),
-                Text(item.detail.of(context)),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final tag in item.tags)
-                      Chip(label: Text(tagLabel(context, tag))),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-        transitionsBuilder: (context, animation, _, child) =>
-            FadeTransition(opacity: animation, child: child),
-      ),
-    );
-  }
-}
-
-class _ProjectOverview extends StatelessWidget {
-  const _ProjectOverview();
-
-  @override
-  Widget build(BuildContext context) {
-    final stats = [
-      (
-        Icons.rocket_launch_outlined,
-        projects.length,
-        context.tr('Projects', 'مشاريع'),
-      ),
-      (
-        Icons.filter_alt_outlined,
-        ProjectCategory.values.length,
-        context.tr('Categories', 'فئات'),
-      ),
-      (Icons.code, technologies.length, context.tr('Technologies', 'تقنيات')),
-      (
-        Icons.sell_outlined,
-        projects.expand((item) => item.tags).toSet().length,
-        context.tr('Tags', 'وسوم'),
-      ),
-    ];
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      child: Row(
-        children: [
-          for (final (index, (icon, value, label)) in stats.indexed) ...[
-            if (index > 0) const SizedBox(width: 5),
-            Expanded(
-              child: GlassCard(
-                highlight: true,
-                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(icon, color: warm, size: 14),
-                    const SizedBox(width: 3),
-                    Flexible(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            '$value',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          Text(
-                            label,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 8, height: 1.12),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ],
+        onTap: () => showCatalogDetail(context, item, CatalogKind.project),
       ),
     );
   }

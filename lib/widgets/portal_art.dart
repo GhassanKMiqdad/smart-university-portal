@@ -108,7 +108,6 @@ class CampusHero extends StatelessWidget {
     required this.icon,
     required this.art,
     this.action,
-    this.footer,
     this.parallax = 0,
   });
 
@@ -117,7 +116,6 @@ class CampusHero extends StatelessWidget {
   final IconData icon;
   final String art;
   final Widget? action;
-  final Widget? footer;
   final double parallax;
 
   @override
@@ -131,7 +129,7 @@ class CampusHero extends StatelessWidget {
         final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
         final artHeight =
             (home
-                ? 151.0
+                ? 145.0
                 : art == 'projects_hero'
                 ? 113.0
                 : art == 'technologies_hero'
@@ -150,22 +148,6 @@ class CampusHero extends StatelessWidget {
                   size: artHeight,
                   fit: BoxFit.cover,
                   mirror: true,
-                ),
-              ),
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: AlignmentDirectional.centerStart,
-                      end: AlignmentDirectional.centerEnd,
-                      colors: const [
-                        Color(0xee042e2b),
-                        Color(0x42012c27),
-                        Colors.transparent,
-                      ],
-                      stops: const [0, .48, .78],
-                    ),
-                  ),
                 ),
               ),
               if (art == 'campus')
@@ -198,6 +180,23 @@ class CampusHero extends StatelessWidget {
                     floating: true,
                   ),
                 ),
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: AlignmentDirectional.centerStart,
+                      end: AlignmentDirectional.centerEnd,
+                      colors: const [
+                        Color(0xf003322c),
+                        Color(0xa803322c),
+                        Color(0x2603322c),
+                        Colors.transparent,
+                      ],
+                      stops: const [0, .34, .59, .81],
+                    ),
+                  ),
+                ),
+              ),
               Positioned.fill(
                 child: IgnorePointer(child: CustomPaint(painter: _HeroSweep())),
               ),
@@ -280,7 +279,6 @@ class CampusHero extends StatelessWidget {
                             const SizedBox(height: 7),
                             action!,
                           ],
-                          ?footer,
                         ],
                       ),
                     ),
@@ -299,7 +297,7 @@ class CampusHero extends StatelessWidget {
     if (split <= 0) {
       return TextSpan(
         text: title,
-        style: const TextStyle(color: warm),
+        style: const TextStyle(color: light),
       );
     }
     return TextSpan(

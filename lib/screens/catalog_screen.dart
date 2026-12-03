@@ -6,6 +6,7 @@ import '../models/catalog_item.dart';
 import '../theme/portal_theme.dart';
 import '../widgets/catalog_detail.dart';
 import '../widgets/catalog_search.dart';
+import '../widgets/floating_nav_bar.dart';
 import '../widgets/glass_card.dart';
 import '../widgets/portal_art.dart';
 import '../widgets/service_card.dart';
@@ -145,25 +146,35 @@ class _CatalogScreenState extends State<CatalogScreen> {
       ],
       body: items.isEmpty
           ? ListView(
-              padding: const EdgeInsets.fromLTRB(14, 0, 14, 108),
+              padding: EdgeInsets.fromLTRB(
+                14,
+                0,
+                14,
+                FloatingNavBar.scrollClearanceOf(context),
+              ),
               children: [EmptyCatalog(onClear: _clear)],
             )
           : LayoutBuilder(
               builder: (context, constraints) {
                 final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-                final columns = scale > 1.20 || constraints.maxWidth < 340
+                final columns = scale > 1.20 || constraints.maxWidth < 355
                     ? 1
                     : constraints.maxWidth > 620
                     ? 3
                     : 2;
                 final extent =
-                    (_services ? 83.0 : 65.0) +
+                    (_services ? 87.0 : 70.0) +
                     (scale - 1).clamp(0.0, 3.0) * 145;
                 return GridView.builder(
                   key: PageStorageKey(widget.kind),
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(14, 1, 14, 90),
+                  padding: EdgeInsets.fromLTRB(
+                    14,
+                    0,
+                    14,
+                    FloatingNavBar.scrollClearanceOf(context),
+                  ),
                   itemCount: items.length,
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: columns,
@@ -214,8 +225,10 @@ class _TechnologyCard extends StatelessWidget {
                 children: [
                   Text(
                     item.title.of(context),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w800,
                       height: 1.05,
                     ),
@@ -224,8 +237,10 @@ class _TechnologyCard extends StatelessWidget {
                   Flexible(
                     child: Text(
                       item.description.of(context),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 8.3,
+                        fontSize: 9.5,
                         height: 1.15,
                         color: light,
                       ),

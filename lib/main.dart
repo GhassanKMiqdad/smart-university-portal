@@ -130,7 +130,6 @@ class _PortalShellState extends State<_PortalShell> {
   Widget _screen(PortalTab tab) => switch (tab) {
     PortalTab.home => HomeScreen(
       onServices: () => _select(PortalTab.services),
-      onTechnologies: () => _select(PortalTab.technologies),
       onProjects: () => _select(PortalTab.projects),
     ),
     PortalTab.services => const ServicesScreen(),
@@ -219,7 +218,7 @@ class _PortalShellState extends State<_PortalShell> {
                         left: 13,
                         right: 13,
                         bottom:
-                            _current.clearance +
+                            FloatingNavBar.bottomGap +
                             MediaQuery.paddingOf(context).bottom,
                         child: Align(
                           alignment: Alignment.bottomCenter,
@@ -304,32 +303,6 @@ class _UniversityHeader extends StatelessWidget {
             icon: const _HeaderGlass(child: Icon(Icons.search, size: 15)),
           ),
           IconButton(
-            tooltip: context.tr('Campus updates', 'إعلانات الجامعة'),
-            constraints: const BoxConstraints(minWidth: 35, minHeight: 42),
-            padding: EdgeInsets.zero,
-            onPressed: () => showDialog<void>(
-              context: context,
-              builder: (context) => AlertDialog(
-                title: Text(context.tr('Campus updates', 'إعلانات الجامعة')),
-                content: Text(
-                  context.tr(
-                    'Campus updates are available through the official university channels.',
-                    'إعلانات الجامعة متاحة عبر القنوات الرسمية للجامعة.',
-                  ),
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(context.tr('Close', 'إغلاق')),
-                  ),
-                ],
-              ),
-            ),
-            icon: const _HeaderGlass(
-              child: Icon(Icons.notifications_none_rounded, size: 15),
-            ),
-          ),
-          IconButton(
             key: const ValueKey('favorite'),
             tooltip: favorite
                 ? context.tr('Remove favorite', 'إزالة من المفضلة')
@@ -372,7 +345,7 @@ class _UniversityHeader extends StatelessWidget {
             label: context.tr('Language', 'اللغة'),
             child: PopupMenuButton<String>(
               key: const ValueKey('language'),
-              tooltip: context.tr('Language', 'اللغة'),
+              tooltip: '',
               onSelected: onLanguage,
               itemBuilder: (_) => const [
                 PopupMenuItem(
