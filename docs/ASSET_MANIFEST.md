@@ -17,12 +17,13 @@ The application bundles the assets below. The six approved mockups stay under `d
 |---|---|---|
 | `assets/fonts/cairo-{400,600,800}.ttf` | [Cairo variable font](https://github.com/google/fonts/tree/main/ofl/cairo), instantiated with zero slant in three weights. | SIL Open Font License 1.1, `assets/fonts/Cairo-OFL.txt`. |
 | `assets/fonts/jakarta-{400,600,800}.ttf` | [Plus Jakarta Sans variable font](https://github.com/google/fonts/tree/main/ofl/plusjakartasans), instantiated at the same three weights. | SIL Open Font License 1.1, `assets/fonts/PlusJakartaSans-OFL.txt`. |
-| `web/font-fallback/notosansarabic/v33/*.woff2` | Google Fonts CDN, Noto Sans Arabic | SIL OFL 1.1, accompanying family notice. |
+| `web/font-fallback/notosansarabic/{v28,v33}/*.woff2` | Google Fonts CDN, Noto Sans Arabic. Both renderer versions request the same font under different paths. | SIL OFL 1.1, accompanying family notice. |
+| `web/font-fallback/roboto/v32/*.woff2` | [Google Fonts CDN, Roboto](https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2) | Apache License 2.0, `web/font-fallback/roboto/LICENSE.txt`. |
 | `web/font-fallback/notosansmath/v19/*.woff2` | Google Fonts CDN, Noto Sans Math | SIL OFL 1.1, accompanying family notice. |
 | `web/font-fallback/notosanssyriac/v18/*.woff2` | Google Fonts CDN, Noto Sans Syriac | SIL OFL 1.1, accompanying family notice. |
 | `web/font-fallback/notosansindicsiyaqnumbers/v17/*.woff2` | Google Fonts CDN, Noto Sans Indic Siyaq Numbers | SIL OFL 1.1, accompanying family notice. |
 
-The web loader serves fallback fonts from the same origin. The four Noto fonts were selected by Flutter's renderer during Arabic browser testing. They are web assets. Cairo and Plus Jakarta Sans remain the display fonts.
+The web loader serves fallback fonts from the same origin. Flutter's renderer selected the Noto and Roboto fallbacks during browser testing. Cairo and Plus Jakarta Sans remain the display fonts.
 
 ## Illustrations
 

@@ -1,6 +1,6 @@
 # Smart University Portal
 
-A Flutter assignment for Al-Aqsa University. The app includes a bilingual splash, a campus dashboard, eight service guides, ten technology topics, ten sample student projects and an editable local profile.
+A Flutter assignment for Al-Aqsa University. The bilingual splash opens five tabs for Home, Services, Technologies, Projects and Profile. Home previews and search results use the same detail dialogs as the catalog tabs.
 
 ## Android download
 
@@ -54,10 +54,10 @@ Run `python tool/extract_reference_art.py` with Pillow to rebuild the masked des
 ## Evidence
 
 - [Assignment 03](docs/Assignment_03.pdf)
-- [Acceptance checklist](docs/ACCEPTANCE.md) and [visual comparison from the approved design pass](docs/screenshots/design-comparison.jpg)
+- [Acceptance checklist](docs/ACCEPTANCE.md) and [visual comparison](docs/screenshots/design-comparison.jpg)
 - [Approved design references](design/REFERENCES.md) and [asset provenance](docs/ASSET_MANIFEST.md)
 
-The submission was checked on Flutter 3.35.7 and Dart 3.9.2. Formatting was clean, analysis reported no issues, and all 22 tests passed. The ARM64 APK was built and its signature was verified. The lab SDK version and installation on a physical device are pending verification. The default build still needs the student's approved contact details, identity, portrait, CV, and certificate titles.
+The submission was checked on Flutter 3.35.7 and Dart 3.9.2. Formatting was clean, analysis reported no issues, and all 23 tests passed. Chromium opened all five tabs in both languages and checked Arabic at mobile, landscape, and desktop widths with no browser errors or external asset requests. The ARM64 APK was built and its signature was verified. The lab SDK version and installation on a physical device are pending verification. The default build still needs the student's approved contact details, identity, portrait, CV, and certificate titles.
 
 For repeatable browser captures, install Python Playwright and Chromium, serve `build/web` locally, and run the screenshot check.
 

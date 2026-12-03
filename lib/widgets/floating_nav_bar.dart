@@ -6,21 +6,16 @@ import '../l10n/portal_strings.dart';
 import '../theme/portal_theme.dart';
 
 enum PortalTab {
-  home(Icons.home_outlined, TextPair('Home', 'الرئيسية'), 16),
-  services(Icons.grid_view_rounded, TextPair('Services', 'الخدمات'), 22),
-  technologies(Icons.code_rounded, TextPair('Technologies', 'التقنيات'), 31),
-  projects(Icons.layers_outlined, TextPair('Projects', 'المشاريع'), 24),
-  profile(
-    Icons.person_outline_rounded,
-    TextPair('Profile', 'الملف الشخصي'),
-    26,
-  );
+  home(Icons.home_outlined, TextPair('Home', 'الرئيسية')),
+  services(Icons.grid_view_rounded, TextPair('Services', 'الخدمات')),
+  technologies(Icons.code_rounded, TextPair('Technologies', 'التقنيات')),
+  projects(Icons.layers_outlined, TextPair('Projects', 'المشاريع')),
+  profile(Icons.person_outline_rounded, TextPair('Profile', 'الملف الشخصي'));
 
-  const PortalTab(this.icon, this.label, this.clearance);
+  const PortalTab(this.icon, this.label);
 
   final IconData icon;
   final TextPair label;
-  final double clearance;
 }
 
 class FloatingNavBar extends StatelessWidget {
@@ -29,6 +24,19 @@ class FloatingNavBar extends StatelessWidget {
     required this.current,
     required this.onSelected,
   });
+
+  static const bottomGap = 16.0;
+
+  static double scrollClearanceOf(BuildContext context) {
+    if (MediaQuery.viewInsetsOf(context).bottom > 0) return 16;
+    return heightOf(context) +
+        bottomGap +
+        MediaQuery.paddingOf(context).bottom +
+        12;
+  }
+
+  static double heightOf(BuildContext context) =>
+      54 + (MediaQuery.textScalerOf(context).scale(10) - 10).clamp(0.0, 30.0);
 
   final PortalTab current;
   final ValueChanged<PortalTab> onSelected;
@@ -56,12 +64,7 @@ class FloatingNavBar extends StatelessWidget {
           filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: Container(
             padding: const EdgeInsets.all(4),
-            height:
-                54 +
-                (MediaQuery.textScalerOf(context).scale(10) - 10).clamp(
-                  0.0,
-                  30.0,
-                ),
+            height: heightOf(context),
             decoration: BoxDecoration(
               borderRadius: radius,
               border: Border.all(color: const Color(0xffe9fff1), width: 1.7),

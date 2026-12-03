@@ -1,6 +1,6 @@
 # Acceptance and evidence checklist
 
-Record each item as PASS, FAIL or NOT TESTED, with evidence and actual paths. A requirement is not passed merely because it is described in this file.
+The profile interface and contact controls are implemented. Completion of the personal profile and tests of the real contact destinations depend on the student's approved data. The assignment specifies six statistics, eight services, ten technologies and at least ten student projects. Tests check the app's local catalogs against those counts and names.
 
 | ID | Required by PDF | Acceptance evidence |
 |---|---|---|
@@ -20,11 +20,14 @@ Record each item as PASS, FAIL or NOT TESTED, with evidence and actual paths. A 
 ## Approved enhancements
 - Splash opens Home after about 3 seconds, original logo and three dots, no spinner.
 - Five tabs all navigate; active indicator changes and tabs maintain state.
+- Home keeps one welcome section and one set of three project previews. The project shortcut selects the existing Projects tab. The same detail dialog opens from previews, search and the catalog. Nonfunctional announcements and supplementary counters were removed.
 - Both AR/EN locales cover all screens, RTL works, persists after restart; no overflow at narrow widths, larger text or landscape where supported.
 - Home uses Bento statistics; services and technologies use rich independent art; projects show unique art, profile is replaceable and not fabricated. Compare screenshots to all six references, record discrepancies.
 - Search, filters, details, favorite and contact buttons behave as documented. Local content works offline; external contact links do not imply offline connectivity.
 - Animation: reveal, float, glow, count-up, parallax, press, tab indicator and page transitions are visibly implemented; reduced-motion setting and disposal work. Document any missing advanced effect and whether artwork is 2.5D or actual 3D.
 - No full reference-screen PNG embedded as a rendered screen. No unlicensed assets, false real campus imagery, fabricated personal facts or dead controls.
+
+The comparison uses the browser build at 390 × 700. Its viewport omits Android system status icons. The app follows the PDF's service and technology names, shows six Home statistics, and uses a shared floating navigation bar. The Profile comparison reflects the placeholder portrait and the empty certificate list. The animated art uses layered illustrations with Flutter perspective transforms.
 
 ## Verification commands (run if available)
 ```sh
