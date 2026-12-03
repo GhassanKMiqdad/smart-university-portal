@@ -63,7 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   'Your Academic Journey\nat Al-Aqsa University',
                   'رحلتك الأكاديمية في جامعة الأقصى',
                 ),
-                art: 'campus',
+                scene: CampusScene.home,
                 icon: Icons.school_rounded,
                 parallax: displacement,
                 action: CustomButton(
@@ -76,165 +76,165 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            DecoratedBox(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0xff0c483e),
-                    Color(0xffacdacd),
-                    Color(0xffe5f7f3),
-                    Color(0xffb5d9cf),
-                  ],
-                  stops: [0, .19, .49, 1],
-                ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(15, 3, 15, 15),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: 1),
-                    SectionHeading(
-                      title: context.tr('Quick Services', 'الخدمات السريعة'),
-                      icon: Icons.bolt_rounded,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(pageGutter, 17, pageGutter, 9),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SectionHeading(
+                    title: context.tr('Quick Services', 'الخدمات السريعة'),
+                    icon: Icons.bolt_rounded,
+                  ),
+                  const SizedBox(height: 9),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final wrap =
+                          constraints.maxWidth < 310 ||
+                          MediaQuery.textScalerOf(context).scale(12) > 16;
+                      final cells = wrap ? 2 : 4;
+                      const indices = [0, 3, 2, 4];
+                      return Column(
+                        children: [
+                          for (
+                            var start = 0;
+                            start < indices.length;
+                            start += cells
+                          )
+                            Padding(
+                              padding: EdgeInsets.only(top: start == 0 ? 0 : 8),
+                              child: IntrinsicHeight(
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    for (
+                                      var cell = 0;
+                                      cell < cells;
+                                      cell++
+                                    ) ...[
+                                      if (cell > 0) const SizedBox(width: 8),
+                                      Expanded(
+                                        child: _QuickServiceTile(
+                                          index: indices[start + cell],
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 18),
+                  SectionHeading(
+                    title: context.tr(
+                      'University Statistics',
+                      'إحصاءات الجامعة',
                     ),
-                    const SizedBox(height: 4),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final wrap =
-                            constraints.maxWidth < 310 ||
-                            MediaQuery.textScalerOf(context).scale(12) > 16;
-                        final cells = wrap ? 2 : 4;
-                        final width =
-                            (constraints.maxWidth - (cells - 1) * 8) / cells;
-                        return Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final index in [0, 3, 2, 4])
-                              SizedBox(
-                                width: width,
-                                child: DepthTap(
+                    icon: Icons.bar_chart_rounded,
+                    trailing: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 109),
+                      child: Text(
+                        context.tr('Illustrative figures', 'أرقام توضيحية'),
+                        style: const TextStyle(
+                          color: muted,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 9),
+                  const _StatisticsBento(),
+                  const SizedBox(height: 18),
+                  SectionHeading(
+                    title: context.tr('Student Projects', 'مشاريع الطلبة'),
+                    icon: Icons.layers_rounded,
+                    trailing: TextButton(
+                      onPressed: widget.onProjects,
+                      style: TextButton.styleFrom(
+                        foregroundColor: warm,
+                        minimumSize: const Size(34, 28),
+                        padding: const EdgeInsets.symmetric(horizontal: 7),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                        textStyle: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      child: Text(context.tr('View All', 'عرض الكل')),
+                    ),
+                  ),
+                  const SizedBox(height: 9),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final scale = MediaQuery.textScalerOf(context).scale(12);
+                      final columns = scale > 16 || constraints.maxWidth < 300
+                          ? 2
+                          : 3;
+                      return Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final (order, index) in _projectPreviews.indexed)
+                            SizedBox(
+                              width:
+                                  (constraints.maxWidth - (columns - 1) * 8) /
+                                  columns,
+                              child: Reveal(
+                                order: order,
+                                child: ProjectTile(
+                                  item: projects[index],
+                                  compact: true,
+                                  coverArt: 'home_${projects[index].id}',
                                   onTap: () => showCatalogDetail(
                                     context,
-                                    services[index],
-                                    CatalogKind.service,
-                                  ),
-                                  child: GlassCard(
-                                    pale: true,
-                                    tint: const Color(0xff84c9b7),
-                                    highlight: true,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 4,
-                                      vertical: 3,
-                                    ),
-                                    child: Column(
-                                      children: [
-                                        PortalArt(services[index].id, size: 43),
-                                        Text(
-                                          services[index].title.of(context),
-                                          textAlign: TextAlign.center,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall
-                                              ?.copyWith(
-                                                color: ink,
-                                                fontWeight: FontWeight.w800,
-                                                fontSize: 11,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
+                                    projects[index],
+                                    CatalogKind.project,
                                   ),
                                 ),
                               ),
-                          ],
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 7),
-                    SectionHeading(
-                      title: context.tr(
-                        'University Statistics',
-                        'إحصاءات الجامعة',
-                      ),
-                      icon: Icons.bar_chart_rounded,
-                      darkText: true,
-                      trailing: Flexible(
-                        child: Text(
-                          context.tr('Illustrative figures', 'أرقام توضيحية'),
-                          style: const TextStyle(
-                            color: ink,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    const _StatisticsBento(),
-                    const SizedBox(height: 10),
-                    SectionHeading(
-                      title: context.tr('Student Projects', 'مشاريع الطلبة'),
-                      icon: Icons.layers_rounded,
-                      darkText: true,
-                      trailing: TextButton(
-                        onPressed: widget.onProjects,
-                        style: TextButton.styleFrom(
-                          foregroundColor: emerald,
-                          minimumSize: const Size(34, 28),
-                          padding: const EdgeInsets.symmetric(horizontal: 7),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          visualDensity: VisualDensity.compact,
-                          textStyle: const TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        child: Text(context.tr('View All', 'عرض الكل')),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final scale = MediaQuery.textScalerOf(
-                          context,
-                        ).scale(12);
-                        final columns = scale > 16 || constraints.maxWidth < 300
-                            ? 2
-                            : 3;
-                        return Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final (order, index)
-                                in _projectPreviews.indexed)
-                              SizedBox(
-                                width:
-                                    (constraints.maxWidth - (columns - 1) * 8) /
-                                    columns,
-                                child: Reveal(
-                                  order: order,
-                                  child: ProjectTile(
-                                    item: projects[index],
-                                    compact: true,
-                                    coverArt: 'home_${projects[index].id}',
-                                    onTap: () => showCatalogDetail(
-                                      context,
-                                      projects[index],
-                                      CatalogKind.project,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        );
-                      },
-                    ),
-                  ],
-                ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickServiceTile extends StatelessWidget {
+  const _QuickServiceTile({required this.index});
+
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    final service = services[index];
+    return DepthTap(
+      onTap: () => showCatalogDetail(context, service, CatalogKind.service),
+      child: GlassCard(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        child: Column(
+          children: [
+            PortalArt(service.id, size: 43),
+            const SizedBox(height: 3),
+            Text(
+              service.title.of(context),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: light,
+                fontWeight: FontWeight.w800,
+                fontSize: 11,
               ),
             ),
           ],
@@ -278,7 +278,7 @@ class _StatisticsBento extends StatelessWidget {
                   child: Row(
                     children: [
                       for (final (index, item) in pair.indexed) ...[
-                        if (index > 0) const SizedBox(width: 6),
+                        if (index > 0) const SizedBox(width: 8),
                         Expanded(child: card(item)),
                       ],
                     ],
@@ -287,35 +287,37 @@ class _StatisticsBento extends StatelessWidget {
             ],
           );
         }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(flex: 5, child: card(0)),
-            const SizedBox(width: 6),
-            Expanded(
-              flex: 9,
-              child: Column(
-                children: [
-                  for (final pair in [
-                    [1, 2],
-                    [4, 3],
-                    [5],
-                  ])
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 5),
-                      child: Row(
-                        children: [
-                          for (final (index, id) in pair.indexed) ...[
-                            if (index > 0) const SizedBox(width: 5),
-                            Expanded(child: card(id)),
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(flex: 5, child: card(0)),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 9,
+                child: Column(
+                  children: [
+                    for (final pair in [
+                      [1, 2],
+                      [4, 3],
+                      [5],
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Row(
+                          children: [
+                            for (final (index, id) in pair.indexed) ...[
+                              if (index > 0) const SizedBox(width: 5),
+                              Expanded(child: card(id)),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );

@@ -27,7 +27,7 @@ The profile interface and contact controls are implemented. Completion of the pe
 - Animation: reveal, float, glow, count-up, parallax, press, tab indicator and page transitions are visibly implemented; reduced-motion setting and disposal work. Document any missing advanced effect and whether artwork is 2.5D or actual 3D.
 - No full reference-screen PNG embedded as a rendered screen. No unlicensed assets, false real campus imagery, fabricated personal facts or dead controls.
 
-The comparison uses the browser build at 390 × 700. Its viewport omits Android system status icons. The app follows the PDF's service and technology names, shows six Home statistics, and uses a shared floating navigation bar. The Profile comparison reflects the placeholder portrait and the empty certificate list. The animated art uses layered illustrations with Flutter perspective transforms.
+The comparison uses browser captures of the previous and refreshed designs at 390 × 700. The refreshed design uses separate section illustrations, darker surfaces with quieter borders, larger card text, and a high-contrast floating navigation bar. The app follows the PDF's service and technology names, shows six Home statistics, and opens five tabs. The Profile comparison reflects the placeholder portrait and empty certificate list. The animated art uses layered illustrations with Flutter perspective transforms.
 
 ## Verification commands (run if available)
 ```sh

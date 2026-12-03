@@ -55,7 +55,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       headerSliverBuilder: (context, _) => [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: 14),
             child: Column(
               children: [
                 CampusHero(
@@ -74,11 +74,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   icon: _services
                       ? Icons.grid_view_rounded
                       : Icons.code_rounded,
-                  art: _services ? 'services_hero' : 'technologies_hero',
+                  scene: _services
+                      ? CampusScene.services
+                      : CampusScene.technologies,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 12),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  padding: const EdgeInsets.symmetric(horizontal: pageGutter),
                   child: Row(
                     children: [
                       Expanded(
@@ -97,7 +99,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           onClear: _clear,
                         ),
                       ),
-                      const SizedBox(width: 5),
+                      const SizedBox(width: 8),
                       PopupMenuButton<bool>(
                         tooltip: context.tr('Sort results', 'ترتيب النتائج'),
                         onSelected: (value) =>
@@ -124,15 +126,20 @@ class _CatalogScreenState extends State<CatalogScreen> {
                             ),
                           ),
                         ],
-                        child: const GlassCard(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 7,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: panel,
+                            borderRadius: BorderRadius.circular(15),
+                            border: Border.all(color: panelBorder),
                           ),
-                          child: Icon(
-                            Icons.tune_rounded,
-                            size: 18,
-                            color: light,
+                          child: const SizedBox(
+                            width: 48,
+                            height: 48,
+                            child: Icon(
+                              Icons.sort_rounded,
+                              size: 21,
+                              color: mint,
+                            ),
                           ),
                         ),
                       ),
@@ -147,9 +154,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
       body: items.isEmpty
           ? ListView(
               padding: EdgeInsets.fromLTRB(
-                14,
+                pageGutter,
                 0,
-                14,
+                pageGutter,
                 FloatingNavBar.scrollClearanceOf(context),
               ),
               children: [EmptyCatalog(onClear: _clear)],
@@ -163,23 +170,23 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     ? 3
                     : 2;
                 final extent =
-                    (_services ? 87.0 : 70.0) +
+                    (_services ? (columns == 1 ? 112.0 : 158.0) : 106.0) +
                     (scale - 1).clamp(0.0, 3.0) * 145;
                 return GridView.builder(
                   key: PageStorageKey(widget.kind),
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: EdgeInsets.fromLTRB(
-                    14,
+                    pageGutter,
                     0,
-                    14,
+                    pageGutter,
                     FloatingNavBar.scrollClearanceOf(context),
                   ),
                   itemCount: items.length,
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: columns,
-                    crossAxisSpacing: 7,
-                    mainAxisSpacing: 7,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
                     mainAxisExtent: extent,
                   ),
                   itemBuilder: (context, index) {
@@ -212,13 +219,14 @@ class _TechnologyCard extends StatelessWidget {
     return DepthTap(
       onTap: onOpen,
       child: GlassCard(
-        padding: const EdgeInsetsDirectional.fromSTEB(3, 2, 6, 2),
+        padding: const EdgeInsetsDirectional.fromSTEB(7, 8, 9, 8),
         highlight: true,
         child: Row(
           children: [
-            PortalArt(item.id, size: 59, width: 69),
-            const SizedBox(width: 4),
+            Flexible(flex: 3, child: PortalArt(item.id, size: 62, width: 64)),
+            const SizedBox(width: 7),
             Expanded(
+              flex: 5,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,21 +236,21 @@ class _TechnologyCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: FontWeight.w800,
                       height: 1.05,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 5),
                   Flexible(
                     child: Text(
                       item.description.of(context),
-                      maxLines: 3,
+                      maxLines: 4,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 9.5,
+                        fontSize: 11.5,
                         height: 1.15,
-                        color: light,
+                        color: muted,
                       ),
                     ),
                   ),

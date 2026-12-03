@@ -2,6 +2,8 @@
 
 A Flutter assignment for Al-Aqsa University. The bilingual splash opens five tabs for Home, Services, Technologies, Projects and Profile. Home previews and search results use the same detail dialogs as the catalog tabs.
 
+Version 1.1 introduces an emerald and champagne-gold design with original campus and section art, larger catalog text, and separate artwork and copy areas on project cards.
+
 ## Android download
 
 [تحميل تطبيق الجامعة لأندرويد ARM64](https://github.com/GhassanKMiqdad/smart-university-portal/raw/refs/heads/submission-apk/Smart_University_Portal-lab-arm64.apk)
@@ -54,8 +56,8 @@ Run `python tool/extract_reference_art.py` with Pillow to rebuild the masked des
 ## Evidence
 
 - [Assignment 03](docs/Assignment_03.pdf)
-- [Acceptance checklist](docs/ACCEPTANCE.md) and [visual comparison](docs/screenshots/design-comparison.jpg)
-- [Approved design references](design/REFERENCES.md) and [asset provenance](docs/ASSET_MANIFEST.md)
+- [Acceptance checklist](docs/ACCEPTANCE.md) and [design before and after](docs/screenshots/design-comparison.jpg)
+- [Original design references](design/REFERENCES.md) and [asset provenance](docs/ASSET_MANIFEST.md)
 
 The submission was checked on Flutter 3.35.7 and Dart 3.9.2. Formatting was clean, analysis reported no issues, and all 23 tests passed. Chromium opened all five tabs in both languages and checked Arabic at mobile, landscape, and desktop widths with no browser errors or external asset requests. The ARM64 APK was built and its signature was verified. The lab SDK version and installation on a physical device are pending verification. The default build still needs the student's approved contact details, identity, portrait, CV, and certificate titles.
 

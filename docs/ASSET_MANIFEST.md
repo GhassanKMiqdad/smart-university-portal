@@ -27,19 +27,16 @@ The web loader serves fallback fonts from the same origin. Flutter's renderer se
 
 ## Illustrations
 
-The app combines isolated scenery and objects from the user-approved design images, one independent ImageGen campus scene, a generated sheet of neon academic icons, and a Blender portrait. The generated campus scene is fictional. Brand-inspired marks are illustrative and their trademarks belong to their respective owners.
+The app combines isolated objects from the earlier design references, new ImageGen scenes, independent catalog illustrations, and a Blender portrait. The generated campus scene is fictional. Brand-inspired marks are illustrative and their trademarks belong to their respective owners.
 
 | Path | Origin and permission | App placement |
 |---|---|---|
-| `assets/illustrations/reference_campus.webp`, `reference_splash_campus.webp` | Masked artwork from the user-approved Home and Splash concepts with a softened campus edge | Home hero and splash scenery |
-| `assets/illustrations/reference_splash_upper_ribbons.webp`, `reference_splash_lower_ribbons.webp`, `reference_splash_cap.webp`, `reference_splash_book.webp` | Isolated masks of the approved gold and emerald ribbons and academic outline artwork. Each panel is clipped to its decorative region. | Splash background layers |
-| `assets/illustrations/reference_leaves_*.webp` | Masked foliage detail from the approved Services concept | App shell edges |
-| `assets/illustrations/reference_services_hero.webp`, `reference_technologies_hero.webp`, `reference_projects_hero.webp`, `reference_academic.webp` | Isolated education props and decorative elements from approved Services, Technologies, Projects and Profile concepts | Section heroes and Profile details |
-| `assets/illustrations/reference_home_*.webp` | Individual artwork for six statistics and three project covers from the approved Home concept, including the decorative student-card skyline | Home Bento grid and project previews |
+| `assets/illustrations/scene_home.webp` | ImageGen editorial architectural render of a fictional modern campus | Home and splash background |
+| `assets/illustrations/scene_{services,technologies,projects,profile}.webp` | Four original ImageGen still lifes with emerald, frosted glass and brass materials | Individually cropped section hero art |
+| `assets/illustrations/reference_home_*.webp` | Individual artwork for six statistics and three project covers from the approved Home concept | Home Bento grid and project previews |
 | `assets/illustrations/reference_{registration,library,learning,exams,certificates}.webp` | Isolated props from the approved Services concept | Services cards and Home quick links |
 | `assets/illustrations/reference_{flutter,dart,java,python}.webp` | Isolated holographic technology illustrations from the approved Technologies concept | Technology cards and skill chips |
 | `assets/illustrations/reference_{sofra,vision,ai_learning,finance,goalzone,commerce,library_project,cowork,nesthire,portal}.webp` | Isolated project artwork from the approved Projects concept | Project cards and details |
-| `assets/illustrations/cinematic_campus.webp` | Generated with ImageGen using the approved Home scene to guide the composition | Shared hero scene and Profile background |
 | `assets/illustrations/neon_{advising,scholarships,complaints}.webp` | Independent ImageGen illustrations for the assignment's three added service subjects, isolated from a generated sheet and alpha-masked. | Services cards and details |
 | `assets/illustrations/neon_{database,web,networking,ai,cybersecurity,cloud}.webp` | Independent ImageGen technology illustrations on illuminated podiums, isolated from the same generated sheet and alpha-masked. | Technology cards and details, with selected use in Profile |
 
@@ -49,4 +46,4 @@ The app combines isolated scenery and objects from the user-approved design imag
 |---|---|---|
 | `assets/illustrations/portrait.png` | Anonymous portrait silhouette | Profile |
 
-Ribbons, particles and UI lighting are drawn in Dart. Flutter animates the rendered layers with perspective transforms.
+The app draws ambient lines and surfaces in Flutter. Illustrations use perspective, parallax and reveal transitions where enabled.

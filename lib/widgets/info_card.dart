@@ -36,7 +36,7 @@ class InfoCard extends StatelessWidget {
         style: (large ? type.headlineLarge : type.titleMedium)?.copyWith(
           color: color,
           height: 1.05,
-          fontSize: large ? 27 : 14,
+          fontSize: large ? 32 : 16,
         ),
       ),
     );
@@ -45,7 +45,7 @@ class InfoCard extends StatelessWidget {
       textAlign: large ? TextAlign.center : TextAlign.start,
       style: type.bodySmall?.copyWith(
         color: large ? mint : ink,
-        fontSize: large ? 11 : 9,
+        fontSize: large ? 12 : 11,
         letterSpacing: 0,
       ),
     );
@@ -55,48 +55,31 @@ class InfoCard extends StatelessWidget {
       child: GlassCard(
         highlight: large,
         pale: !large,
-        padding: const EdgeInsets.all(6),
+        padding: const EdgeInsets.all(9),
         child: large
-            ? Stack(
-                clipBehavior: Clip.none,
+            ? Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Positioned(
-                    left: -7,
-                    right: -7,
-                    bottom: -6,
-                    child: PortalArt(
-                      'home_students_city',
-                      size: 23,
-                      fit: BoxFit.fill,
-                    ),
-                  ),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 113),
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 11),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          PortalArt(art, size: 58, width: 95),
-                          value,
-                          caption,
-                        ],
-                      ),
-                    ),
-                  ),
+                  PortalArt(art, size: 70, width: 100),
+                  const SizedBox(height: 5),
+                  value,
+                  const SizedBox(height: 3),
+                  caption,
                 ],
               )
-            : Row(
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  PortalArt(art, size: 24, width: 29),
-                  const SizedBox(width: 3),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [value, caption],
-                    ),
+                  Row(
+                    children: [
+                      PortalArt(art, size: 23, width: 25),
+                      const SizedBox(width: 6),
+                      Flexible(child: value),
+                    ],
                   ),
+                  const SizedBox(height: 2),
+                  caption,
                 ],
               ),
       ),

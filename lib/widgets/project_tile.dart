@@ -18,7 +18,6 @@ class ProjectTile extends StatelessWidget {
     this.compact = false,
     this.coverArt,
     this.dense = false,
-    this.number,
     this.saved = false,
     this.onSave,
   });
@@ -28,7 +27,6 @@ class ProjectTile extends StatelessWidget {
   final bool compact;
   final String? coverArt;
   final bool dense;
-  final int? number;
   final bool saved;
   final VoidCallback? onSave;
 
@@ -37,115 +35,100 @@ class ProjectTile extends StatelessWidget {
     final title = item.title.of(context);
     if (compact) return _projectPreview(context, title);
 
+    final artHeight = dense ? 91.0 : 114.0;
+    final artworkTone = switch (item.category) {
+      ProjectCategory.mobile => const Color(0xff28584b),
+      ProjectCategory.web => const Color(0xff29575b),
+      ProjectCategory.ai => const Color(0xff37465f),
+      ProjectCategory.data => const Color(0xff5a4e33),
+      ProjectCategory.others || null => const Color(0xff3c5441),
+    };
     return DepthTap(
       onTap: onTap,
       child: GlassCard(
-        highlight: true,
-        padding: EdgeInsets.all(dense ? 5 : 8),
-        child: Stack(
-          alignment: AlignmentDirectional.centerStart,
+        padding: EdgeInsets.zero,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                _ProjectArtwork(
-                  child: PortalArt(
-                    item.id,
-                    size: dense ? 61 : 84,
-                    width: dense ? 57 : 88,
-                  ),
+            Container(
+              height: artHeight,
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(.08, .04),
+                  radius: 1.12,
+                  colors: [artworkTone, deep],
                 ),
-                SizedBox(width: dense ? 5 : 9),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              title,
-                              style: TextStyle(
-                                fontSize: dense ? 11 : 15,
-                                height: 1.14,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                          if (onSave != null)
-                            SizedBox(
-                              width: dense ? 24 : 44,
-                              height: dense ? 23 : 32,
-                              child: IconButton(
-                                tooltip: saved
-                                    ? context.tr(
-                                        'Remove saved project',
-                                        'إلغاء حفظ المشروع',
-                                      )
-                                    : context.tr('Save project', 'حفظ المشروع'),
-                                padding: EdgeInsets.zero,
-                                onPressed: onSave,
-                                icon: Icon(
-                                  saved
-                                      ? Icons.favorite
-                                      : Icons.favorite_border,
-                                  size: dense ? 14 : 19,
-                                  color: saved ? warm : mint,
-                                ),
-                              ),
-                            ),
-                        ],
+                border: const Border(bottom: BorderSide(color: panelBorder)),
+              ),
+              child: Stack(
+                children: [
+                  Center(
+                    child: _ProjectArtwork(
+                      child: PortalArt(
+                        item.id,
+                        size: artHeight - 10,
+                        width: artHeight * 1.35,
                       ),
-                      const SizedBox(height: 3),
-                      Text(
-                        item.description.of(context),
-                        style: TextStyle(
-                          fontSize: dense ? 9 : 12,
-                          height: 1.18,
-                          color: light,
+                    ),
+                  ),
+                  if (onSave != null)
+                    PositionedDirectional(
+                      top: 2,
+                      end: 2,
+                      child: IconButton(
+                        tooltip: saved
+                            ? context.tr(
+                                'Remove saved project',
+                                'إلغاء حفظ المشروع',
+                              )
+                            : context.tr('Save project', 'حفظ المشروع'),
+                        onPressed: onSave,
+                        icon: Icon(
+                          saved ? Icons.favorite : Icons.favorite_border,
+                          size: 18,
+                          color: saved ? warm : light,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        item.tags
-                            .map((tag) => tagLabel(context, tag))
-                            .join(' · '),
-                        style: TextStyle(
-                          fontSize: dense ? 8 : 10,
-                          height: 1.16,
-                          color: warm,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                    ),
+                ],
+              ),
             ),
-            if (number != null)
-              PositionedDirectional(
-                top: 1,
-                start: 1,
-                child: CircleAvatar(
-                  radius: dense ? 7 : 9,
-                  backgroundColor: warm,
-                  foregroundColor: deep,
-                  child: Text(
-                    '$number',
-                    style: const TextStyle(
-                      fontSize: 9,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(11, 10, 11, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: dense ? 14 : 17,
+                      height: 1.17,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                ),
-              ),
-            PositionedDirectional(
-              start: dense ? 43 : 72,
-              bottom: 0,
-              child: const Icon(
-                Icons.arrow_circle_right_outlined,
-                size: 13,
-                color: warm,
+                  const SizedBox(height: 5),
+                  Text(
+                    item.description.of(context),
+                    style: TextStyle(
+                      fontSize: dense ? 12 : 13,
+                      height: 1.3,
+                      color: muted,
+                    ),
+                  ),
+                  if (item.tags.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      item.tags
+                          .map((tag) => tagLabel(context, tag))
+                          .join(' · '),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        height: 1.24,
+                        color: warm,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ],
@@ -160,9 +143,9 @@ class ProjectTile extends StatelessWidget {
       padding: EdgeInsets.zero,
       highlight: true,
       tint: switch (item.id) {
-        'library_project' => const Color(0xff51482f),
-        'vision' => const Color(0xff12345e),
-        _ => const Color(0xff066557),
+        'library_project' => const Color(0xff3f392f),
+        'vision' => const Color(0xff1f3347),
+        _ => const Color(0xff153a2e),
       },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -170,7 +153,7 @@ class ProjectTile extends StatelessWidget {
           Stack(
             alignment: AlignmentDirectional.center,
             children: [
-              PortalArt(coverArt ?? item.id, size: 60, width: 76),
+              PortalArt(coverArt ?? item.id, size: 69, width: 86),
               const PositionedDirectional(
                 end: 7,
                 top: 8,
@@ -187,15 +170,15 @@ class ProjectTile extends StatelessWidget {
               ),
             ),
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(7, 2, 7, 7),
+              padding: const EdgeInsetsDirectional.fromSTEB(9, 5, 9, 9),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  minHeight: MediaQuery.textScalerOf(context).scale(11) * 2.3,
+                  minHeight: MediaQuery.textScalerOf(context).scale(12) * 2.3,
                 ),
                 child: Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     height: 1.15,
                     fontWeight: FontWeight.w800,
                     color: light,

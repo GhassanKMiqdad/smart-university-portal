@@ -1,6 +1,6 @@
-# Approved visual references
+# Original visual references
 
-All six PNGs are user-approved concept images, not production assets, UI screenshots, or factual records. Keep their visual direction while implementing real controls and correcting the listed conflicts. The original supplied logo is in `brand/official_university_logo_user_supplied.png`.
+The six user-approved PNGs document the original visual direction. The later design refresh retains Emerald & Gold, original university branding, bilingual typography, the Bento statistics and five-tab structure. Current captures are in [the visual comparison](../docs/screenshots/design-comparison.jpg). The supplied logo is in `brand/official_university_logo_user_supplied.png`.
 
 | Reference | Preserve | Correct before implementation |
 |---|---|---|
