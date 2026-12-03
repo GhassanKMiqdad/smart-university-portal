@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 class Reveal extends StatelessWidget {
   const Reveal({super.key, required this.child, this.order = 0});
@@ -46,8 +46,7 @@ class _FloatingArtState extends State<FloatingArt>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context) ||
-        !TickerMode.valuesOf(context).enabled) {
+    if (MediaQuery.disableAnimationsOf(context) || !TickerMode.of(context)) {
       _float.stop();
     } else if (!_float.isAnimating) {
       _float.repeat();

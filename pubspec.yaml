@@ -3,11 +3,13 @@ description: Bilingual local university portal assignment for Al-Aqsa University
 publish_to: none
 version: 1.0.0+1
 environment:
-  sdk: ^3.14.0
+  sdk: ^3.9.2
+  flutter: ">=3.35.7"
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.11.1
+  flutter_localizations:
+    sdk: flutter
   shared_preferences: ^2.5.3
   url_launcher: ^6.3.2
 dev_dependencies:

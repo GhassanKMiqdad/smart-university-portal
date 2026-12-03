@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+// CatalogScreen builds the services list and GridView in catalog_screen.dart.
+import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
 import '../widgets/catalog_detail.dart';

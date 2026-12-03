@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../l10n/portal_strings.dart';
 import '../theme/portal_theme.dart';

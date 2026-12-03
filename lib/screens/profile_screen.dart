@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -50,31 +50,70 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message)));
 
-  Future<void> _website() async {
+  Future<void> _openContact(
+    Uri? uri, {
+    required String missingMessage,
+    required String failureMessage,
+  }) async {
+    if (uri == null) {
+      _notice(missingMessage);
+      return;
+    }
     try {
-      if (await launchUrl(
-        universityWebsite,
-        mode: LaunchMode.externalApplication,
-      )) {
+      if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
         return;
       }
     } catch (_) {
-      // Browser or platform may block external navigation.
+      // The platform can refuse the link or have no handler for it.
     }
-    if (mounted) {
-      _notice(
-        context.tr(
-          'The university website could not open. www.alaqsa.edu.ps',
-          'تعذر فتح موقع الجامعة. www.alaqsa.edu.ps',
-        ),
-      );
-    }
+    if (mounted) _notice(failureMessage);
   }
 
-  void _cv() => _notice(
-    context.tr(
+  Future<void> _email() => _openContact(
+    emailLink(profileEmail),
+    missingMessage: context.tr(
+      'No personal email is configured.',
+      'لم يتم إضافة بريد إلكتروني شخصي.',
+    ),
+    failureMessage: context.tr(
+      'Could not open an email app.',
+      'تعذر فتح تطبيق البريد الإلكتروني.',
+    ),
+  );
+
+  Future<void> _phone() => _openContact(
+    phoneLink(profilePhone),
+    missingMessage: context.tr(
+      'No personal phone number is configured.',
+      'لم يتم إضافة رقم هاتف شخصي.',
+    ),
+    failureMessage: context.tr(
+      'Could not open the phone app.',
+      'تعذر فتح تطبيق الهاتف.',
+    ),
+  );
+
+  Future<void> _cv() => _openContact(
+    cvLink(profileCvUrl),
+    missingMessage: context.tr(
       'No CV has been added to this profile.',
       'لم تُضف سيرة ذاتية إلى هذا الملف.',
+    ),
+    failureMessage: context.tr(
+      'Could not open the CV link.',
+      'تعذر فتح رابط السيرة الذاتية.',
+    ),
+  );
+
+  Future<void> _website() => _openContact(
+    universityWebsite,
+    missingMessage: context.tr(
+      'No university website is configured.',
+      'لم يضف رابط لموقع الجامعة.',
+    ),
+    failureMessage: context.tr(
+      'The university website could not open. www.alaqsa.edu.ps',
+      'تعذر فتح موقع الجامعة. www.alaqsa.edu.ps',
     ),
   );
 
@@ -130,10 +169,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Row(
                   children: [
                     _Portrait(
-                      label: context.tr(
-                        'Student portrait placeholder',
-                        'صورة طالب بديلة',
-                      ),
+                      label: profilePortrait.isEmpty
+                          ? context.tr(
+                              'Student portrait placeholder',
+                              'صورة طالب بديلة',
+                            )
+                          : context.tr('Student portrait', 'صورة الطالب'),
                     ),
                     const SizedBox(width: 11),
                     Expanded(
@@ -258,58 +299,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 SectionHeading(
                   title: context.tr('Certificates', 'الشهادات'),
                   icon: Icons.workspace_premium_outlined,
-                  trailing: Text(
-                    context.tr('Examples', 'أمثلة'),
-                    style: const TextStyle(fontSize: 9, color: mint),
-                  ),
                 ),
                 const SizedBox(height: 4),
-                GoldSweep(
-                  child: Row(
-                    children: [
-                      for (final (index, (art, en, ar)) in [
-                        ('python', 'Python basics', 'أساسيات بايثون'),
-                        (
-                          'flutter',
-                          'Mobile apps with Flutter',
-                          'تطبيقات الجوال بفلاتر',
-                        ),
-                        ('ai', 'AI fundamentals', 'أساسيات الذكاء الاصطناعي'),
-                      ].indexed) ...[
-                        if (index != 0) const SizedBox(width: 5),
-                        Expanded(
-                          child: GlassCard(
-                            highlight: true,
-                            padding: const EdgeInsets.all(4),
-                            child: Row(
-                              children: [
-                                PortalArt(art, size: 34, width: 29),
-                                const SizedBox(width: 3),
-                                Expanded(
-                                  child: Text(
-                                    context.tr(en, ar),
-                                    style: const TextStyle(
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                if (profileCertificates.isEmpty)
+                  Text(
+                    context.tr('No certificates added.', 'لم تُضف شهادات بعد.'),
+                    style: const TextStyle(fontSize: 10, color: mint),
+                  )
+                else
+                  GoldSweep(
+                    child: Wrap(
+                      spacing: 5,
+                      runSpacing: 5,
+                      children: [
+                        for (final certificate in profileCertificates)
+                          Chip(label: Text(certificate.of(context))),
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  context.tr(
-                    'No verified certificates added.',
-                    'لم تُضف شهادات موثقة.',
-                  ),
-                  style: const TextStyle(fontSize: 9, color: mint),
-                ),
                 const SizedBox(height: 8),
                 Stack(
                   children: [
@@ -333,22 +340,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             _ContactTile(
                               label: context.tr('Email', 'البريد'),
                               icon: Icons.mail_outline,
-                              onTap: () => _notice(
-                                context.tr(
-                                  'No personal email is configured.',
-                                  'لم يتم إضافة بريد إلكتروني شخصي.',
-                                ),
-                              ),
+                              onTap: _email,
                             ),
                             _ContactTile(
                               label: context.tr('Phone', 'الهاتف'),
                               icon: Icons.phone_outlined,
-                              onTap: () => _notice(
-                                context.tr(
-                                  'No personal phone number is configured.',
-                                  'لم يتم إضافة رقم هاتف شخصي.',
-                                ),
-                              ),
+                              onTap: _phone,
                             ),
                             _ContactTile(
                               label: context.tr(
@@ -411,7 +408,11 @@ class _ProfileMetrics extends StatelessWidget {
         '${projects.length}',
         context.tr('Projects', 'مشاريع'),
       ),
-      (Icons.workspace_premium_outlined, '0', context.tr('Verified', 'موثقة')),
+      (
+        Icons.workspace_premium_outlined,
+        '${profileCertificates.length}',
+        context.tr('Certificates', 'الشهادات'),
+      ),
       (
         Icons.badge_outlined,
         hasBio ? '1' : '0',
@@ -521,7 +522,18 @@ class _Portrait extends StatelessWidget {
           ],
           borderRadius: BorderRadius.circular(19),
         ),
-        child: const PortalArt('portrait', size: 82),
+        child: profilePortrait.isEmpty
+            ? const PortalArt('portrait', size: 82)
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.asset(
+                  profilePortrait,
+                  fit: BoxFit.cover,
+                  excludeFromSemantics: true,
+                  errorBuilder: (_, _, _) =>
+                      const PortalArt('portrait', size: 82),
+                ),
+              ),
       ),
     ),
   );

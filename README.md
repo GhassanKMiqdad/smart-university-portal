@@ -4,11 +4,11 @@ A Flutter assignment for Al-Aqsa University. The app includes a bilingual splash
 
 ## Android download
 
-[تحميل تطبيق الجامعة لأندرويد ARM64](https://github.com/GhassanKMiqdad/smart-university-portal/raw/refs/heads/android-download/Smart_University_Portal-arm64-debug.apk)
+[تحميل تطبيق الجامعة لأندرويد ARM64](https://github.com/GhassanKMiqdad/smart-university-portal/raw/refs/heads/submission-apk/Smart_University_Portal-lab-arm64.apk)
 
 ## Run
 
-Use Flutter **3.50.1** and Dart **3.14.0**. Run the commands from this directory.
+Use Flutter **3.35.7** with Dart **3.9.2**, or a compatible newer Flutter SDK. Run the commands from this directory.
 
 ```sh
 flutter pub get
@@ -24,24 +24,40 @@ dart format --output=none --set-exit-if-changed lib test
 flutter analyze
 flutter test
 flutter build web --no-web-resources-cdn --no-wasm-dry-run
-flutter build apk --debug
+flutter build apk --target-platform android-arm64 --split-per-abi
 ```
 
-The Android command requires Android SDK 36, NDK 28.2.13676358 and a compatible JDK. The web bundle goes in `build/web/`. Serve it over HTTP(S) with the correct base path. The web launch needs access to its hosting origin on a first visit. All portal data, illustration assets, and display fonts are bundled. The university website link is the only feature that intentionally leaves the app.
+The Android command requires Android SDK 36, NDK 28.2.13676358 and JDK 17 or 21. The web bundle goes in `build/web/`. Serve it over HTTP(S) with the correct base path. The web launch needs access to its hosting origin on a first visit. Portal data, illustration assets, and display fonts are bundled. The profile contact buttons use the device's email, phone, or web apps.
 
 ## Data and customization
 
 - The system language selects English or Arabic when supported. English is the fallback. Use the globe in the header to set and save a preference.
 - The portal has no sign-in or backend. Service cards offer local guidance. Statistics and projects are explicitly illustrative examples.
-- Edit the display name and bio from Profile. Changes are stored on the device or in browser storage. The profile ships with a generated portrait placeholder.
-- Email, phone and CV show missing-data messages. The Website button opens the university website. Supply approved personal assets before replacing placeholders.
-- Run `python tool/extract_reference_art.py` with Pillow to rebuild the masked design artwork. Run `blender -b -t 5 --python tool/render_art.py` from the project root to regenerate the illustrations. To render one illustration, append its asset ID after `--`.
+- Edit the name and bio from Profile. Edits stay on the device or in browser storage. The Website button opens the university website.
+- Build with `--dart-define-from-file=/path/to/profile.json` to set the initial identity and activate the contact links. The phone accepts an international number and the CV requires an HTTPS link.
+
+```json
+{
+  "PROFILE_NAME": "",
+  "PROFILE_BIO": "",
+  "PROFILE_EMAIL": "",
+  "PROFILE_PHONE": "",
+  "PROFILE_CV_URL": "",
+  "PROFILE_PORTRAIT": ""
+}
+```
+
+For a custom portrait, add the image to `assets/`, include its path under `flutter.assets` in `pubspec.yaml`, and use the same path in `PROFILE_PORTRAIT`. Add certificate titles to `profileCertificates` in `lib/data/local_profile.dart`. Build values are visible to recipients of the app.
+
+Run `python tool/extract_reference_art.py` with Pillow to rebuild the masked design artwork. Run `blender -b -t 5 --python tool/render_art.py -- portrait` from the project root to regenerate the default portrait.
 
 ## Evidence
 
-- [Original assignment](docs/Assignment_03.pdf) and [implementation specification](docs/IMPLEMENTATION_SPEC.md)
-- [Acceptance results, visual comparison and known limits](docs/IMPLEMENTATION_REPORT.md)
+- [Assignment 03](docs/Assignment_03.pdf)
+- [Acceptance checklist](docs/ACCEPTANCE.md) and [visual comparison from the approved design pass](docs/screenshots/design-comparison.jpg)
 - [Approved design references](design/REFERENCES.md) and [asset provenance](docs/ASSET_MANIFEST.md)
+
+The submission was checked on Flutter 3.35.7 and Dart 3.9.2. Formatting was clean, analysis reported no issues, and all 22 tests passed. The ARM64 APK was built and its signature was verified. The lab SDK version and installation on a physical device are pending verification. The default build still needs the student's approved contact details, identity, portrait, CV, and certificate titles.
 
 For repeatable browser captures, install Python Playwright and Chromium, serve `build/web` locally, and run the screenshot check.
 

@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 const emerald = Color(0xff064e3b);
 const green = Color(0xff059669);

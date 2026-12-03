@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../theme/portal_theme.dart';
 import 'glass_card.dart';
@@ -35,8 +35,10 @@ class SectionHeading extends StatelessWidget {
       Expanded(
         child: Text(
           title,
-          style: Theme.of(context).textTheme.titleMedium
-              ?.copyWith(color: darkText ? ink : light, fontSize: 14),
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            color: darkText ? ink : light,
+            fontSize: 14,
+          ),
         ),
       ),
       ?trailing,
