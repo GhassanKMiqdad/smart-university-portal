@@ -36,7 +36,7 @@ class FloatingNavBar extends StatelessWidget {
   }
 
   static double heightOf(BuildContext context) =>
-      54 + (MediaQuery.textScalerOf(context).scale(10) - 10).clamp(0.0, 30.0);
+      62 + (MediaQuery.textScalerOf(context).scale(11) - 11).clamp(0.0, 30.0);
 
   final PortalTab current;
   final ValueChanged<PortalTab> onSelected;
@@ -45,74 +45,53 @@ class FloatingNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final reduced = MediaQuery.disableAnimationsOf(context);
     final motion = reduced ? Duration.zero : const Duration(milliseconds: 400);
-    final radius = BorderRadius.circular(34);
+    final radius = BorderRadius.circular(23);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
         boxShadow: const [
           BoxShadow(
-            color: Color(0x8c002518),
+            color: Color(0xaa000000),
             blurRadius: 22,
             offset: Offset(0, 7),
           ),
-          BoxShadow(color: Color(0x9688f0cf), blurRadius: 14),
         ],
       ),
       child: ClipRRect(
         borderRadius: radius,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: Container(
-            padding: const EdgeInsets.all(4),
+            padding: const EdgeInsets.all(5),
             height: heightOf(context),
             decoration: BoxDecoration(
               borderRadius: radius,
-              border: Border.all(color: const Color(0xffe9fff1), width: 1.7),
+              border: Border.all(color: const Color(0xff496b5f)),
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Color(0xffe3f7ec),
-                  Color(0xe49dc8c2),
-                  Color(0xffd7ebe3),
-                  Color(0xffb9dbce),
-                ],
-                stops: [0, .42, .74, 1],
+                colors: [Color(0xf21a382f), Color(0xf10a221c)],
               ),
             ),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final width = constraints.maxWidth / PortalTab.values.length;
-                final widthWithGlow = width + 4;
-                final offset = (current.index * width - 2).clamp(
-                  0.0,
-                  constraints.maxWidth - widthWithGlow,
-                );
+                final activeWidth = width - 4;
+                final offset = current.index * width + 2;
                 return Stack(
                   children: [
                     AnimatedPositionedDirectional(
                       duration: motion,
                       curve: Curves.easeOutCubic,
                       start: offset,
-                      width: widthWithGlow,
+                      width: activeWidth,
                       top: 0,
                       bottom: 0,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: warm, width: 1.9),
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Color(0xff0a654c),
-                              deep,
-                              Color(0xff0d6443),
-                            ],
-                          ),
-                          boxShadow: const [
-                            BoxShadow(color: Color(0xfff5ca56), blurRadius: 10),
-                          ],
+                          borderRadius: BorderRadius.circular(16),
+                          color: const Color(0xff305447),
+                          border: Border.all(color: const Color(0xff709280)),
                         ),
                       ),
                     ),
@@ -129,7 +108,7 @@ class FloatingNavBar extends StatelessWidget {
                                 child: InkWell(
                                   key: ValueKey('tab-${tab.name}'),
                                   onTap: () => onSelected(tab),
-                                  borderRadius: BorderRadius.circular(26),
+                                  borderRadius: BorderRadius.circular(17),
                                   child: ExcludeSemantics(
                                     child: Column(
                                       mainAxisAlignment:
@@ -142,7 +121,9 @@ class FloatingNavBar extends StatelessWidget {
                                           child: Icon(
                                             tab.icon,
                                             size: 21,
-                                            color: tab == current ? warm : ink,
+                                            color: tab == current
+                                                ? warm
+                                                : muted,
                                           ),
                                         ),
                                         const SizedBox(height: 3),
@@ -155,13 +136,13 @@ class FloatingNavBar extends StatelessWidget {
                                             child: Text(
                                               tab.label.of(context),
                                               style: TextStyle(
-                                                fontSize: 10,
+                                                fontSize: 11,
                                                 fontWeight: tab == current
                                                     ? FontWeight.w800
                                                     : FontWeight.w600,
                                                 color: tab == current
                                                     ? light
-                                                    : ink,
+                                                    : muted,
                                               ),
                                             ),
                                           ),

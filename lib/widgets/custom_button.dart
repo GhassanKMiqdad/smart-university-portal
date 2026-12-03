@@ -24,17 +24,16 @@ class CustomButton extends StatelessWidget {
   Widget build(BuildContext context) => FilledButton(
     onPressed: onPressed,
     style: FilledButton.styleFrom(
-      backgroundColor: primary
-          ? const Color(0xffffce61)
-          : const Color(0xff206456),
+      backgroundColor: primary ? warm : panel,
       foregroundColor: primary ? deep : light,
-      minimumSize: Size(48, compact ? 27 : 48),
+      minimumSize: Size(48, compact ? 35 : 48),
       visualDensity: compact ? VisualDensity.compact : null,
       textStyle: compact
-          ? const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)
+          ? const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)
           : null,
-      padding: EdgeInsets.symmetric(horizontal: 11, vertical: compact ? 3 : 9),
-      side: BorderSide(color: primary ? warm : const Color(0xff619989)),
+      padding: EdgeInsets.symmetric(horizontal: 13, vertical: compact ? 5 : 9),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+      side: BorderSide(color: primary ? warm : panelBorder),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,

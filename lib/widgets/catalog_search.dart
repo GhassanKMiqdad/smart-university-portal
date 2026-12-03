@@ -19,44 +19,26 @@ class CatalogSearch extends StatelessWidget {
   final VoidCallback onClear;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(22),
-      gradient: const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0xff408a81), Color(0xff0c4b46), Color(0xff125953)],
-        stops: [0, .45, 1],
-      ),
-      boxShadow: const [BoxShadow(color: Color(0x7258cfc0), blurRadius: 6)],
-    ),
-    child: TextField(
-      controller: controller,
-      onChanged: onChanged,
-      textInputAction: TextInputAction.search,
-      style: const TextStyle(fontSize: 12),
-      decoration: InputDecoration(
-        hintText: label,
-        filled: false,
-        enabledBorder: const OutlineInputBorder(
-          borderSide: BorderSide(color: Color(0xff84c9b6)),
-          borderRadius: BorderRadius.all(Radius.circular(22)),
-        ),
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(vertical: 7, horizontal: 12),
-        prefixIconConstraints: const BoxConstraints(
-          minWidth: 37,
-          minHeight: 34,
-        ),
-        prefixIcon: const Icon(Icons.search, color: mint, size: 19),
-        suffixIcon: controller.text.isEmpty
-            ? null
-            : IconButton(
-                tooltip: context.tr('Clear search', 'مسح البحث'),
-                onPressed: onClear,
-                icon: const Icon(Icons.clear),
-              ),
-      ),
+  Widget build(BuildContext context) => TextField(
+    controller: controller,
+    onChanged: onChanged,
+    textInputAction: TextInputAction.search,
+    style: const TextStyle(fontSize: 14),
+    decoration: InputDecoration(
+      hintText: label,
+      hintStyle: const TextStyle(color: muted, fontSize: 13),
+      isDense: true,
+      constraints: const BoxConstraints(minHeight: 48),
+      contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 13),
+      prefixIconConstraints: const BoxConstraints(minWidth: 45, minHeight: 48),
+      prefixIcon: const Icon(Icons.search_rounded, color: mint, size: 21),
+      suffixIcon: controller.text.isEmpty
+          ? null
+          : IconButton(
+              tooltip: context.tr('Clear search', 'مسح البحث'),
+              onPressed: onClear,
+              icon: const Icon(Icons.close_rounded, color: mint, size: 19),
+            ),
     ),
   );
 }

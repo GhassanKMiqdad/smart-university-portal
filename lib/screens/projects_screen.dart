@@ -41,14 +41,14 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                     'أفكار توضيحية في هندسة البرمجيات',
                   ),
                   icon: Icons.layers_rounded,
-                  art: 'projects_hero',
+                  scene: CampusScene.projects,
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 12),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  padding: const EdgeInsets.symmetric(horizontal: pageGutter),
                   child: Wrap(
-                    spacing: 4,
-                    runSpacing: 3,
+                    spacing: 6,
+                    runSpacing: 5,
                     children: [
                       for (final category in [null, ...ProjectCategory.values])
                         ChoiceChip(
@@ -67,18 +67,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                               ),
                             ],
                           ),
-                          backgroundColor: const Color(0xff145452),
-                          selectedColor: const Color(0xff084a33),
+                          backgroundColor: panel,
+                          selectedColor: const Color(0xff325748),
                           side: BorderSide(
-                            color: category == _category
-                                ? warm
-                                : const Color(0xff69b5a4),
+                            color: category == _category ? warm : panelBorder,
                           ),
-                          elevation: category == _category ? 4 : 1,
-                          shadowColor: const Color(0xff58a38b),
-                          selectedShadowColor: warm,
                           labelStyle: const TextStyle(
-                            fontSize: 9,
+                            fontSize: 11,
                             fontWeight: FontWeight.w800,
                           ),
                           visualDensity: VisualDensity.compact,
@@ -118,13 +113,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
             ),
             itemCount: (items.length / columns).ceil(),
             itemBuilder: (context, row) => Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.only(bottom: 12),
               child: IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (var column = 0; column < columns; column++) ...[
-                      if (column > 0) const SizedBox(width: 6),
+                      if (column > 0) const SizedBox(width: 11),
                       Expanded(
                         child: row * columns + column < items.length
                             ? _tile(context, items[row * columns + column], two)
@@ -158,7 +153,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       child: ProjectTile(
         item: item,
         dense: dense,
-        number: index + 1,
         saved: _saved.contains(item.id),
         onSave: () => setState(() {
           if (!_saved.add(item.id)) _saved.remove(item.id);

@@ -146,10 +146,10 @@ class _PortalShellState extends State<_PortalShell> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          AnimatedBackground(home: _current == PortalTab.home),
+          const AnimatedBackground(),
           SafeArea(
             bottom: false,
-            minimum: const EdgeInsets.only(top: 14),
+            minimum: const EdgeInsets.only(top: 10),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 870),
@@ -215,8 +215,8 @@ class _PortalShellState extends State<_PortalShell> {
                     ),
                     if (!keyboard)
                       Positioned(
-                        left: 13,
-                        right: 13,
+                        left: pageGutter,
+                        right: pageGutter,
                         bottom:
                             FloatingNavBar.bottomGap +
                             MediaQuery.paddingOf(context).bottom,
@@ -258,11 +258,16 @@ class _UniversityHeader extends StatelessWidget {
     final reduced = MediaQuery.disableAnimationsOf(context);
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(17, 3, 13, 4),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        pageGutter,
+        4,
+        pageGutter,
+        12,
+      ),
       child: Row(
         children: [
-          UniversityMark(size: 49, label: university.of(context)),
-          Container(width: 1, height: 29, color: gold),
+          UniversityMark(size: 42, label: university.of(context)),
+          Container(width: 1, height: 28, color: panelBorder),
           const SizedBox(width: 6),
           Expanded(
             child: Column(
@@ -280,7 +285,7 @@ class _UniversityHeader extends StatelessWidget {
                   'Al-Aqsa University',
                   style: text.titleMedium?.copyWith(
                     fontFamily: 'Plus Jakarta Sans',
-                    fontSize: 9.5,
+                    fontSize: 10,
                     height: 1.11,
                   ),
                 ),
@@ -288,8 +293,8 @@ class _UniversityHeader extends StatelessWidget {
                   portalName.of(context),
                   style: text.bodySmall?.copyWith(
                     color: mint,
-                    fontSize: 8,
-                    height: 1.12,
+                    fontSize: 9,
+                    height: 1.15,
                   ),
                 ),
               ],
@@ -297,10 +302,10 @@ class _UniversityHeader extends StatelessWidget {
           ),
           IconButton(
             tooltip: context.tr('Search portal', 'البحث في البوابة'),
-            constraints: const BoxConstraints(minWidth: 35, minHeight: 42),
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
             padding: EdgeInsets.zero,
             onPressed: () => showPortalSearch(context),
-            icon: const _HeaderGlass(child: Icon(Icons.search, size: 15)),
+            icon: const _HeaderGlass(child: Icon(Icons.search, size: 18)),
           ),
           IconButton(
             key: const ValueKey('favorite'),
@@ -309,7 +314,7 @@ class _UniversityHeader extends StatelessWidget {
                 : context.tr('Add favorite', 'إضافة إلى المفضلة'),
             isSelected: favorite,
             onPressed: onFavorite,
-            constraints: const BoxConstraints(minWidth: 35, minHeight: 42),
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
             padding: EdgeInsets.zero,
             icon: _HeaderGlass(
               child: AnimatedSwitcher(
@@ -326,13 +331,13 @@ class _UniversityHeader extends StatelessWidget {
                 child: favorite
                     ? const Icon(
                         Icons.favorite,
-                        size: 15,
+                        size: 18,
                         key: ValueKey(true),
                         color: warm,
                       )
                     : const Icon(
                         Icons.favorite_border,
-                        size: 15,
+                        size: 18,
                         key: ValueKey(false),
                         color: light,
                       ),
@@ -361,7 +366,7 @@ class _UniversityHeader extends StatelessWidget {
                 ),
               ],
               child: _HeaderGlass(
-                width: 47,
+                width: 55,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Row(
@@ -395,7 +400,7 @@ class _UniversityHeader extends StatelessWidget {
 }
 
 class _HeaderGlass extends StatelessWidget {
-  const _HeaderGlass({required this.child, this.width = 28});
+  const _HeaderGlass({required this.child, this.width = 35});
 
   final Widget child;
   final double width;
@@ -403,17 +408,12 @@ class _HeaderGlass extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: width,
-    height: 28,
+    height: 35,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: const Color(0xff7bcaba)),
-      gradient: const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0xff286f65), Color(0xff0a443e), Color(0xff458e82)],
-      ),
-      boxShadow: const [BoxShadow(color: Color(0x4468f0d8), blurRadius: 8)],
+      borderRadius: BorderRadius.circular(13),
+      border: Border.all(color: panelBorder),
+      color: panel,
     ),
     child: child,
   );

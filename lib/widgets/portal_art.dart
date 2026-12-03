@@ -2,24 +2,18 @@ import 'package:flutter/material.dart';
 
 import '../animations/portal_motion.dart';
 import '../theme/portal_theme.dart';
-import 'university_mark.dart';
 
 const _referenceArt = {
-  'academic',
-  'services_hero',
-  'projects_hero',
   'home_commerce',
   'home_library_project',
   'home_vision',
   'home_students',
-  'home_students_city',
   'home_courses',
   'home_departments',
   'home_labs',
   'home_instructors',
   'home_graduation',
   'ai_learning',
-  'campus',
   'certificates',
   'commerce',
   'cowork',
@@ -30,9 +24,6 @@ const _referenceArt = {
   'goalzone',
   'java',
   'learning',
-  'leaves_bottom',
-  'leaves_side',
-  'leaves_top',
   'library',
   'library_project',
   'nesthire',
@@ -40,13 +31,7 @@ const _referenceArt = {
   'python',
   'registration',
   'sofra',
-  'splash_campus',
-  'splash_upper_ribbons',
-  'splash_lower_ribbons',
-  'splash_cap',
-  'splash_book',
   'vision',
-  'technologies_hero',
 };
 
 const _neonArt = {
@@ -85,8 +70,6 @@ class PortalArt extends StatelessWidget {
         ? 'reference_$id.webp'
         : _neonArt.contains(id)
         ? 'neon_$id.webp'
-        : id == 'cinematic_campus'
-        ? '$id.webp'
         : '$id.png';
     final art = Image.asset(
       'assets/illustrations/$name',
@@ -100,13 +83,31 @@ class PortalArt extends StatelessWidget {
   }
 }
 
+enum CampusScene { home, services, technologies, projects, profile }
+
+class CampusSceneArt extends StatelessWidget {
+  const CampusSceneArt(this.scene, {super.key, this.mirror = true});
+
+  final CampusScene scene;
+  final bool mirror;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    'assets/illustrations/scene_${scene.name}.webp',
+    fit: BoxFit.cover,
+    matchTextDirection: mirror,
+    filterQuality: FilterQuality.medium,
+    excludeFromSemantics: true,
+  );
+}
+
 class CampusHero extends StatelessWidget {
   const CampusHero({
     super.key,
     required this.title,
     required this.subtitle,
     required this.icon,
-    required this.art,
+    required this.scene,
     this.action,
     this.parallax = 0,
   });
@@ -114,290 +115,114 @@ class CampusHero extends StatelessWidget {
   final String title;
   final String subtitle;
   final IconData icon;
-  final String art;
+  final CampusScene scene;
   final Widget? action;
   final double parallax;
 
   @override
   Widget build(BuildContext context) {
-    final typography = Theme.of(context).textTheme;
-    final home = action != null;
+    final home = scene == CampusScene.home;
     final reduced = MediaQuery.disableAnimationsOf(context);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-        final artHeight =
-            (home
-                ? 145.0
-                : art == 'projects_hero'
-                ? 113.0
-                : art == 'technologies_hero'
-                ? 121.0
-                : 131.0) +
-            (scale - 1).clamp(0.0, 2.5) * 68;
-        return ClipRect(
-          child: Stack(
-            children: [
-              SizedBox(width: width, height: artHeight),
-              Positioned.fill(
-                top: reduced ? 0 : -parallax,
-                child: PortalArt(
-                  'cinematic_campus',
-                  width: width,
-                  size: artHeight,
-                  fit: BoxFit.cover,
-                  mirror: true,
-                ),
-              ),
-              if (art == 'campus')
-                PositionedDirectional(
-                  end: -3,
-                  bottom: reduced ? 0 : -parallax,
-                  child: PortalArt(
-                    'campus',
-                    size: artHeight + 8,
-                    width: width * .68,
-                    fit: BoxFit.fill,
-                    mirror: true,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: pageGutter),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth >= 620;
+          final largerText = MediaQuery.textScalerOf(context).scale(14) > 19;
+          final width = constraints.maxWidth * (largerText ? .84 : .69);
+          final radius = BorderRadius.circular(25);
+          return DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(color: panelBorder),
+            ),
+            child: ClipRRect(
+              borderRadius: radius,
+              child: Stack(
+                children: [
+                  PositionedDirectional(
+                    start: home ? 0 : constraints.maxWidth * .30,
+                    end: 0,
+                    top: reduced ? 0 : -parallax,
+                    bottom: 0,
+                    child: CampusSceneArt(scene),
                   ),
-                )
-              else
-                PositionedDirectional(
-                  end: width * .15,
-                  top: artHeight * .28,
-                  width: width * .16,
-                  child: const _CampusSign(),
-                ),
-              if (art != 'campus')
-                PositionedDirectional(
-                  end: width * .04,
-                  bottom: -4,
-                  child: PortalArt(
-                    art,
-                    size: home ? 104 : 118,
-                    width: home ? 120 : 185,
-                    floating: true,
-                  ),
-                ),
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: AlignmentDirectional.centerStart,
-                      end: AlignmentDirectional.centerEnd,
-                      colors: const [
-                        Color(0xf003322c),
-                        Color(0xa803322c),
-                        Color(0x2603322c),
-                        Colors.transparent,
-                      ],
-                      stops: const [0, .34, .59, .81],
+                  const Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: AlignmentDirectional.centerStart,
+                          end: AlignmentDirectional.centerEnd,
+                          colors: [
+                            Color(0xff0b241e),
+                            Color(0xe908221c),
+                            Color(0x86081c18),
+                            Color(0x12081c18),
+                          ],
+                          stops: [0, .32, .65, 1],
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-              Positioned.fill(
-                child: IgnorePointer(child: CustomPaint(painter: _HeroSweep())),
-              ),
-              Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  home ? 22 : 18,
-                  home ? 23 : 12,
-                  10,
-                  13,
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (!home) ...[
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xff25806b), Color(0xff06322c)],
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: home ? (wide ? 222 : 183) : (wide ? 172 : 142),
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      heightFactor: 1,
+                      child: SizedBox(
+                        width: width,
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            18,
+                            17,
+                            0,
+                            17,
                           ),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: mint.withValues(alpha: .65),
-                          ),
-                          boxShadow: const [
-                            BoxShadow(color: Color(0x9056e0ab), blurRadius: 8),
-                          ],
-                        ),
-                        child: SizedBox(
-                          width: 44,
-                          height: 44,
-                          child: Icon(icon, color: warm, size: 25),
-                        ),
-                      ),
-                      const SizedBox(width: 9),
-                    ],
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: width * (home ? .62 : .47),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
+                          child: Column(
                             mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Flexible(
-                                child: Text.rich(
-                                  _title(title),
-                                  style: typography.headlineLarge?.copyWith(
-                                    fontSize: home ? 23 : 25,
-                                    height: 1,
-                                  ),
-                                  semanticsLabel: title,
+                              if (!home) ...[
+                                Icon(icon, color: warm, size: 21),
+                                const SizedBox(height: 6),
+                              ],
+                              Text(
+                                title,
+                                style: Theme.of(context).textTheme.headlineLarge
+                                    ?.copyWith(
+                                      color: light,
+                                      fontSize: wide ? 37 : (home ? 28 : 25),
+                                      height: 1.08,
+                                    ),
+                              ),
+                              const SizedBox(height: 7),
+                              Text(
+                                subtitle,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  height: 1.28,
+                                  color: Color(0xffdae8df),
                                 ),
                               ),
-                              if (home && art == 'campus') ...[
-                                const SizedBox(width: 5),
-                                const Icon(
-                                  Icons.waving_hand_rounded,
-                                  color: warm,
-                                  size: 19,
-                                ),
+                              if (action != null) ...[
+                                const SizedBox(height: 12),
+                                action!,
                               ],
                             ],
                           ),
-                          const SizedBox(height: 4),
-                          SizedBox(
-                            width: home ? 171 : 157,
-                            child: Text(
-                              subtitle,
-                              style: typography.bodySmall?.copyWith(
-                                color: light,
-                                fontSize: home ? 12 : 10,
-                                height: 1.18,
-                              ),
-                            ),
-                          ),
-                          if (action != null) ...[
-                            const SizedBox(height: 7),
-                            action!,
-                          ],
-                        ],
+                        ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  TextSpan _title(String title) {
-    final split = title.lastIndexOf(' ');
-    if (split <= 0) {
-      return TextSpan(
-        text: title,
-        style: const TextStyle(color: light),
-      );
-    }
-    return TextSpan(
-      children: [
-        TextSpan(
-          text: title.substring(0, split + 1),
-          style: const TextStyle(color: light),
-        ),
-        TextSpan(
-          text: title.substring(split + 1),
-          style: const TextStyle(color: warm),
-        ),
-      ],
-    );
-  }
-}
-
-class _CampusSign extends StatelessWidget {
-  const _CampusSign();
-
-  @override
-  Widget build(BuildContext context) => const IgnorePointer(
-    child: ExcludeSemantics(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          UniversityMark(size: 18, label: ''),
-          Text(
-            'جامعة الأقصى',
-            textDirection: TextDirection.rtl,
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 6.5,
-              color: Color(0xff2b2214),
-              fontWeight: FontWeight.w800,
-              height: 1.0,
             ),
-          ),
-          Text(
-            'Al-Aqsa University',
-            textDirection: TextDirection.ltr,
-            style: TextStyle(
-              fontFamily: 'Plus Jakarta Sans',
-              fontSize: 4.5,
-              color: Color(0xff2b2214),
-              fontWeight: FontWeight.w800,
-              height: 1.0,
-            ),
-          ),
-        ],
+          );
+        },
       ),
-    ),
-  );
-}
-
-class _HeroSweep extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final y = size.height - 13;
-    final path = Path()
-      ..moveTo(0, y - 15)
-      ..cubicTo(
-        size.width * .23,
-        y - 6,
-        size.width * .46,
-        y + 26,
-        size.width * .69,
-        y + 4,
-      )
-      ..quadraticBezierTo(size.width * .88, y - 14, size.width, y - 5);
-    final fill = Path.from(path)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-    canvas.drawPath(
-      fill,
-      Paint()
-        ..shader = const LinearGradient(
-          colors: [Color(0xff0d5144), Color(0xff05352c), Color(0xff10694b)],
-        ).createShader(Offset.zero & size),
-    );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 7
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6)
-        ..color = gold.withValues(alpha: .57),
-    );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.8
-        ..shader = const LinearGradient(
-          colors: [mint, gold, warm, Color(0xffe5b64f)],
-        ).createShader(Offset.zero & size),
     );
   }
-
-  @override
-  bool shouldRepaint(covariant _HeroSweep oldDelegate) => false;
 }

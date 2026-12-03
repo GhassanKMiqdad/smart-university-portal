@@ -141,99 +141,113 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Stack(
-            children: [
-              const Positioned.fill(
-                child: PortalArt(
-                  'cinematic_campus',
-                  size: 120,
-                  fit: BoxFit.cover,
-                  mirror: true,
-                ),
-              ),
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: AlignmentDirectional.centerStart,
-                      end: AlignmentDirectional.centerEnd,
-                      colors: const [
-                        Color(0xff04352c),
-                        Color(0xe003322a),
-                        Color(0x18033328),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: pageGutter),
+            child: GlassCard(
+              padding: EdgeInsets.zero,
+              highlight: true,
+              child: Stack(
+                children: [
+                  const PositionedDirectional(
+                    start: 90,
+                    end: 0,
+                    top: 0,
+                    bottom: 0,
+                    child: CampusSceneArt(CampusScene.profile),
+                  ),
+                  const Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: AlignmentDirectional.centerStart,
+                          end: AlignmentDirectional.centerEnd,
+                          colors: [
+                            Color(0xff112e28),
+                            Color(0xe4112e28),
+                            Color(0x47112e28),
+                          ],
+                          stops: [0, .52, 1],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(15),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            _Portrait(
+                              label: profilePortrait.isEmpty
+                                  ? context.tr(
+                                      'Student portrait placeholder',
+                                      'صورة طالب بديلة',
+                                    )
+                                  : context.tr(
+                                      'Student portrait',
+                                      'صورة الطالب',
+                                    ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _profile.name.isEmpty
+                                        ? exampleName.of(context)
+                                        : _profile.name,
+                                    style: type.headlineMedium?.copyWith(
+                                      fontSize: 22,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  _ProfileLine(
+                                    icon: Icons.school_outlined,
+                                    text: major.of(context),
+                                  ),
+                                  _ProfileLine(
+                                    icon: Icons.account_balance_outlined,
+                                    text: university.of(context),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            CustomButton(
+                              label: context.tr(
+                                'Download CV',
+                                'تحميل السيرة الذاتية',
+                              ),
+                              icon: Icons.download_rounded,
+                              primary: true,
+                              compact: true,
+                              onPressed: _cv,
+                            ),
+                            CustomButton(
+                              label: context.tr('Edit Profile', 'تعديل الملف'),
+                              icon: Icons.edit_outlined,
+                              compact: true,
+                              onPressed: _edit,
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
-                ),
+                ],
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(15, 7, 15, 12),
-                child: Row(
-                  children: [
-                    _Portrait(
-                      label: profilePortrait.isEmpty
-                          ? context.tr(
-                              'Student portrait placeholder',
-                              'صورة طالب بديلة',
-                            )
-                          : context.tr('Student portrait', 'صورة الطالب'),
-                    ),
-                    const SizedBox(width: 11),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _profile.name.isEmpty
-                                ? exampleName.of(context)
-                                : _profile.name,
-                            style: type.titleMedium?.copyWith(fontSize: 15),
-                          ),
-                          const SizedBox(height: 4),
-                          _ProfileLine(
-                            icon: Icons.school,
-                            text: major.of(context),
-                          ),
-                          _ProfileLine(
-                            icon: Icons.account_balance,
-                            text: university.of(context),
-                          ),
-                          const SizedBox(height: 4),
-                          Wrap(
-                            spacing: 5,
-                            runSpacing: 2,
-                            children: [
-                              CustomButton(
-                                label: context.tr(
-                                  'Download CV',
-                                  'تحميل السيرة الذاتية',
-                                ),
-                                icon: Icons.download_rounded,
-                                primary: true,
-                                compact: true,
-                                onPressed: _cv,
-                              ),
-                              CustomButton(
-                                label: context.tr(
-                                  'Edit Profile',
-                                  'تعديل الملف',
-                                ),
-                                icon: Icons.edit_outlined,
-                                compact: true,
-                                onPressed: _edit,
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 13),
+            padding: const EdgeInsets.fromLTRB(pageGutter, 13, pageGutter, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -241,30 +255,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   title: context.tr('About Me', 'نبذة عني'),
                   icon: Icons.person_outline_rounded,
                   highlight: true,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _profile.bio.isEmpty
-                              ? exampleBio.of(context)
-                              : _profile.bio,
-                          style: const TextStyle(fontSize: 11, height: 1.35),
-                        ),
-                      ),
-                      const PortalArt('web', size: 51, width: 78),
-                    ],
+                  child: Text(
+                    _profile.bio.isEmpty
+                        ? exampleBio.of(context)
+                        : _profile.bio,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      height: 1.46,
+                      color: muted,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 7),
+                const SizedBox(height: 14),
                 SectionHeading(
                   title: context.tr('Technical Skills', 'المهارات التقنية'),
                   icon: Icons.code_rounded,
                   trailing: Text(
                     context.tr('Sample skills', 'مهارات توضيحية'),
-                    style: const TextStyle(fontSize: 9, color: mint),
+                    style: const TextStyle(fontSize: 11, color: muted),
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 5),
                 Wrap(
                   spacing: 5,
                   runSpacing: 1,
@@ -280,24 +291,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             horizontal: 2,
                           ),
                           shape: const StadiumBorder(),
-                          backgroundColor: const Color(0xff196151),
+                          backgroundColor: panel,
                           side: const BorderSide(color: Color(0xff93c6af)),
                           label: Text(switch (tag) {
                             'Web' => context.tr(tag, 'ويب'),
                             'Data' => context.tr(tag, 'بيانات'),
                             'Cloud' => context.tr(tag, 'الحوسبة السحابية'),
                             _ => tagLabel(context, tag),
-                          }, style: const TextStyle(fontSize: 9)),
+                          }, style: const TextStyle(fontSize: 11)),
                         ),
                       ),
                   ],
                 ),
-                const SizedBox(height: 7),
+                const SizedBox(height: 14),
                 SectionHeading(
                   title: context.tr('Certificates', 'الشهادات'),
                   icon: Icons.workspace_premium_outlined,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 8),
                 if (profileCertificates.isEmpty)
                   GlassCard(
                     padding: const EdgeInsets.symmetric(
@@ -318,7 +329,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               'No certificates added.',
                               'لم تُضف شهادات بعد.',
                             ),
-                            style: const TextStyle(fontSize: 11, color: mint),
+                            style: const TextStyle(fontSize: 12, color: muted),
                           ),
                         ),
                       ],
@@ -343,58 +354,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 5),
                 LayoutBuilder(
                   builder: (context, constraints) {
-                    final showArt =
-                        constraints.maxWidth >= 330 &&
-                        MediaQuery.textScalerOf(context).scale(12) <= 15;
                     final columns =
                         MediaQuery.textScalerOf(context).scale(12) > 18 ? 2 : 3;
-                    const gap = 6.0;
-                    final artWidth = showArt ? 95.0 : 0.0;
+                    const gap = 8.0;
                     final buttonWidth =
-                        (constraints.maxWidth -
-                            artWidth -
-                            gap * (columns - 1)) /
-                        columns;
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                        (constraints.maxWidth - gap * (columns - 1)) / columns;
+                    return Wrap(
+                      spacing: gap,
+                      runSpacing: gap,
                       children: [
-                        Expanded(
-                          child: Wrap(
-                            spacing: gap,
-                            runSpacing: gap,
-                            children: [
-                              SizedBox(
-                                width: buttonWidth,
-                                child: _ContactTile(
-                                  label: context.tr('Email', 'البريد'),
-                                  icon: Icons.mail_outline,
-                                  onTap: _email,
-                                ),
-                              ),
-                              SizedBox(
-                                width: buttonWidth,
-                                child: _ContactTile(
-                                  label: context.tr('Phone', 'الهاتف'),
-                                  icon: Icons.phone_outlined,
-                                  onTap: _phone,
-                                ),
-                              ),
-                              SizedBox(
-                                width: buttonWidth,
-                                child: _ContactTile(
-                                  label: context.tr(
-                                    'University Website',
-                                    'موقع الجامعة',
-                                  ),
-                                  icon: Icons.language_rounded,
-                                  onTap: _website,
-                                ),
-                              ),
-                            ],
+                        SizedBox(
+                          width: buttonWidth,
+                          child: _ContactTile(
+                            label: context.tr('Email', 'البريد'),
+                            icon: Icons.mail_outline,
+                            onTap: _email,
                           ),
                         ),
-                        if (showArt)
-                          PortalArt('academic', size: 63, width: artWidth),
+                        SizedBox(
+                          width: buttonWidth,
+                          child: _ContactTile(
+                            label: context.tr('Phone', 'الهاتف'),
+                            icon: Icons.phone_outlined,
+                            onTap: _phone,
+                          ),
+                        ),
+                        SizedBox(
+                          width: buttonWidth,
+                          child: _ContactTile(
+                            label: context.tr(
+                              'University Website',
+                              'موقع الجامعة',
+                            ),
+                            icon: Icons.language_rounded,
+                            onTap: _website,
+                          ),
+                        ),
                       ],
                     );
                   },
@@ -418,10 +413,10 @@ class _ProfileLine extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 3),
     child: Row(
       children: [
-        Icon(icon, size: 12, color: warm),
-        const SizedBox(width: 4),
+        Icon(icon, size: 15, color: warm),
+        const SizedBox(width: 6),
         Flexible(
-          child: Text(text, style: const TextStyle(fontSize: 10, color: light)),
+          child: Text(text, style: const TextStyle(fontSize: 12, color: muted)),
         ),
       ],
     ),
@@ -442,19 +437,19 @@ class _ContactTile extends StatelessWidget {
   Widget build(BuildContext context) => DepthTap(
     onTap: onTap,
     child: GlassCard(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 47, minHeight: 48),
+        constraints: const BoxConstraints(minWidth: 47, minHeight: 55),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16, color: light),
-            const SizedBox(height: 2),
+            Icon(icon, size: 19, color: warm),
+            const SizedBox(height: 5),
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 10, height: 1.12),
+              style: const TextStyle(fontSize: 11.5, height: 1.2),
             ),
           ],
         ),
@@ -474,17 +469,14 @@ class _Portrait extends StatelessWidget {
     image: true,
     child: GoldSweep(
       child: Container(
-        width: 104,
-        height: 116,
+        width: 90,
+        height: 98,
         decoration: BoxDecoration(
           gradient: const RadialGradient(
             center: Alignment.topRight,
-            colors: [Color(0xff529686), emerald, deep],
+            colors: [Color(0xff3d6555), panel, deep],
           ),
-          border: Border.all(color: warm, width: 2.1),
-          boxShadow: const [
-            BoxShadow(color: Color(0xaaffce5b), blurRadius: 15),
-          ],
+          border: Border.all(color: const Color(0xff789283)),
           borderRadius: BorderRadius.circular(19),
         ),
         child: profilePortrait.isEmpty
