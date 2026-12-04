@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -6,57 +8,31 @@ import '../animations/portal_motion.dart';
 import '../data/local_profile.dart';
 import '../l10n/portal_strings.dart';
 import '../theme/portal_theme.dart';
-import '../widgets/catalog_detail.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/floating_nav_bar.dart';
 import '../widgets/glass_card.dart';
 import '../widgets/portal_art.dart';
 import '../widgets/section_card.dart';
 
-class ProfileScreen extends StatefulWidget {
+class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.preferences});
 
   final SharedPreferences preferences;
+  static const _documents = MethodChannel('smart_university_portal/documents');
 
-  @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
-}
-
-class _ProfileScreenState extends State<ProfileScreen> {
-  late LocalProfile _profile = LocalProfile.load(widget.preferences);
-
-  Future<void> _edit() async {
-    final updated = await showDialog<LocalProfile>(
-      context: context,
-      builder: (_) => _ProfileEditor(profile: _profile),
-    );
-    if (!mounted || updated == null) return;
-    setState(() => _profile = updated);
-    try {
-      await updated.save(widget.preferences);
-    } catch (_) {
-      if (mounted) {
-        _notice(
-          context.tr(
-            'Your changes are available for this session. Saving failed.',
-            'التغييرات متاحة في هذه الجلسة. تعذر حفظها.',
-          ),
-        );
-      }
-    }
-  }
-
-  void _notice(String message) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+  void _notice(BuildContext context, String message) =>
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
 
   Future<void> _openContact(
+    BuildContext context,
     Uri? uri, {
     required String missingMessage,
     required String failureMessage,
   }) async {
     if (uri == null) {
-      _notice(missingMessage);
+      _notice(context, missingMessage);
       return;
     }
     try {
@@ -66,10 +42,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } catch (_) {
       // The platform can refuse the link or have no handler for it.
     }
-    if (mounted) _notice(failureMessage);
+    if (context.mounted) _notice(context, failureMessage);
   }
 
-  Future<void> _email() => _openContact(
+  Future<void> _email(BuildContext context) => _openContact(
+    context,
     emailLink(profileEmail),
     missingMessage: context.tr(
       'No personal email is configured.',
@@ -81,7 +58,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ),
   );
 
-  Future<void> _phone() => _openContact(
+  Future<void> _phone(BuildContext context) => _openContact(
+    context,
     phoneLink(profilePhone),
     missingMessage: context.tr(
       'No personal phone number is configured.',
@@ -93,19 +71,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ),
   );
 
-  Future<void> _cv() => _openContact(
-    cvLink(profileCvUrl),
-    missingMessage: context.tr(
-      'No CV has been added to this profile.',
-      'لم تُضف سيرة ذاتية إلى هذا الملف.',
-    ),
-    failureMessage: context.tr(
-      'Could not open the CV link.',
-      'تعذر فتح رابط السيرة الذاتية.',
-    ),
-  );
+  Future<void> _cv(BuildContext context) async {
+    if (profileCvAsset.isNotEmpty &&
+        !kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final bytes = await rootBundle.load(profileCvAsset);
+        final saved = await _documents.invokeMethod<bool>(
+          'saveCv',
+          bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+        );
+        if (saved == true && context.mounted) {
+          _notice(context, context.tr('CV saved.', 'تم حفظ السيرة الذاتية.'));
+        }
+      } catch (_) {
+        if (context.mounted) {
+          _notice(
+            context,
+            context.tr('Could not save the CV.', 'تعذّر حفظ السيرة الذاتية.'),
+          );
+        }
+      }
+      return;
+    }
+    await _openContact(
+      context,
+      cvLink(profileCvUrl),
+      missingMessage: context.tr(
+        'No CV has been added to this profile.',
+        'لم تُضف سيرة ذاتية إلى هذا الملف.',
+      ),
+      failureMessage: context.tr(
+        'Could not open the CV link.',
+        'تعذر فتح رابط السيرة الذاتية.',
+      ),
+    );
+  }
 
-  Future<void> _website() => _openContact(
+  Future<void> _website(BuildContext context) => _openContact(
+    context,
     universityWebsite,
     missingMessage: context.tr(
       'No university website is configured.',
@@ -118,20 +122,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   );
 
   static const _skills = [
-    ('Flutter', 'flutter'),
-    ('Dart', 'dart'),
-    ('Python', 'python'),
-    ('Java', 'java'),
-    ('SQL', 'database'),
-    ('HTML', 'web'),
-    ('AI', 'ai'),
-    ('Web', 'web'),
-    ('Data', 'database'),
-    ('Cloud', 'cloud'),
+    (TextPair('Networking', 'الشبكات'), 'networking'),
+    (TextPair('Mobile Development', 'تطوير تطبيقات الجوال'), 'flutter'),
+    (TextPair('Flutter', 'فلاتر'), 'flutter'),
+    (TextPair('Dart', 'دارت'), 'dart'),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final profile = LocalProfile.load(preferences);
     final type = Theme.of(context).textTheme;
     return SingleChildScrollView(
       key: const PageStorageKey('profile'),
@@ -195,9 +194,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    _profile.name.isEmpty
-                                        ? exampleName.of(context)
-                                        : _profile.name,
+                                    profile.nameOf(context),
                                     style: type.headlineMedium?.copyWith(
                                       fontSize: 22,
                                     ),
@@ -213,29 +210,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   ),
                                 ],
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 6,
-                          children: [
-                            CustomButton(
-                              label: context.tr(
-                                'Download CV',
-                                'تحميل السيرة الذاتية',
-                              ),
-                              icon: Icons.download_rounded,
-                              primary: true,
-                              compact: true,
-                              onPressed: _cv,
-                            ),
-                            CustomButton(
-                              label: context.tr('Edit Profile', 'تعديل الملف'),
-                              icon: Icons.edit_outlined,
-                              compact: true,
-                              onPressed: _edit,
                             ),
                           ],
                         ),
@@ -256,9 +230,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   icon: Icons.person_outline_rounded,
                   highlight: true,
                   child: Text(
-                    _profile.bio.isEmpty
-                        ? exampleBio.of(context)
-                        : _profile.bio,
+                    profile.bio.isEmpty ? exampleBio.of(context) : profile.bio,
                     style: const TextStyle(
                       fontSize: 13,
                       height: 1.46,
@@ -271,7 +243,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   title: context.tr('Technical Skills', 'المهارات التقنية'),
                   icon: Icons.code_rounded,
                   trailing: Text(
-                    context.tr('Sample skills', 'مهارات توضيحية'),
+                    context.tr('Coursework', 'مجالات الدراسة'),
                     style: const TextStyle(fontSize: 11, color: muted),
                   ),
                 ),
@@ -293,12 +265,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           shape: const StadiumBorder(),
                           backgroundColor: panel,
                           side: const BorderSide(color: Color(0xff93c6af)),
-                          label: Text(switch (tag) {
-                            'Web' => context.tr(tag, 'ويب'),
-                            'Data' => context.tr(tag, 'بيانات'),
-                            'Cloud' => context.tr(tag, 'الحوسبة السحابية'),
-                            _ => tagLabel(context, tag),
-                          }, style: const TextStyle(fontSize: 11)),
+                          label: Text(
+                            tag.of(context),
+                            style: const TextStyle(fontSize: 11),
+                          ),
                         ),
                       ),
                   ],
@@ -354,42 +324,44 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 5),
                 LayoutBuilder(
                   builder: (context, constraints) {
-                    final columns =
-                        MediaQuery.textScalerOf(context).scale(12) > 18 ? 2 : 3;
                     const gap = 8.0;
-                    final buttonWidth =
-                        (constraints.maxWidth - gap * (columns - 1)) / columns;
+                    final width = (constraints.maxWidth - gap) / 2;
+                    final actions = [
+                      (
+                        context.tr('Email', 'البريد الإلكتروني'),
+                        Icons.mail_outline,
+                        _email,
+                      ),
+                      (
+                        context.tr('Phone', 'الهاتف'),
+                        Icons.phone_outlined,
+                        _phone,
+                      ),
+                      (
+                        context.tr('University Website', 'موقع الجامعة'),
+                        Icons.language_rounded,
+                        _website,
+                      ),
+                      (
+                        context.tr('Download CV', 'تحميل السيرة الذاتية'),
+                        Icons.download_rounded,
+                        _cv,
+                      ),
+                    ];
                     return Wrap(
                       spacing: gap,
                       runSpacing: gap,
                       children: [
-                        SizedBox(
-                          width: buttonWidth,
-                          child: _ContactTile(
-                            label: context.tr('Email', 'البريد'),
-                            icon: Icons.mail_outline,
-                            onTap: _email,
-                          ),
-                        ),
-                        SizedBox(
-                          width: buttonWidth,
-                          child: _ContactTile(
-                            label: context.tr('Phone', 'الهاتف'),
-                            icon: Icons.phone_outlined,
-                            onTap: _phone,
-                          ),
-                        ),
-                        SizedBox(
-                          width: buttonWidth,
-                          child: _ContactTile(
-                            label: context.tr(
-                              'University Website',
-                              'موقع الجامعة',
+                        for (final (label, icon, action) in actions)
+                          SizedBox(
+                            width: width,
+                            child: CustomButton(
+                              label: label,
+                              icon: icon,
+                              primary: icon == Icons.download_rounded,
+                              onPressed: () => action(context),
                             ),
-                            icon: Icons.language_rounded,
-                            onTap: _website,
                           ),
-                        ),
                       ],
                     );
                   },
@@ -419,41 +391,6 @@ class _ProfileLine extends StatelessWidget {
           child: Text(text, style: const TextStyle(fontSize: 12, color: muted)),
         ),
       ],
-    ),
-  );
-}
-
-class _ContactTile extends StatelessWidget {
-  const _ContactTile({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-  });
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => DepthTap(
-    onTap: onTap,
-    child: GlassCard(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 47, minHeight: 55),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 19, color: warm),
-            const SizedBox(height: 5),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 11.5, height: 1.2),
-            ),
-          ],
-        ),
-      ),
     ),
   );
 }
@@ -493,76 +430,5 @@ class _Portrait extends StatelessWidget {
               ),
       ),
     ),
-  );
-}
-
-class _ProfileEditor extends StatefulWidget {
-  const _ProfileEditor({required this.profile});
-
-  final LocalProfile profile;
-
-  @override
-  State<_ProfileEditor> createState() => _ProfileEditorState();
-}
-
-class _ProfileEditorState extends State<_ProfileEditor> {
-  late final _name = TextEditingController(text: widget.profile.name);
-  late final _bio = TextEditingController(text: widget.profile.bio);
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _bio.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(context.tr('Edit Profile', 'تعديل الملف')),
-    content: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            context.tr(
-              'Changes are saved on this device.',
-              'تُحفظ التغييرات على هذا الجهاز.',
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _name,
-            maxLength: 60,
-            decoration: InputDecoration(
-              labelText: context.tr('Display name', 'الاسم المعروض'),
-            ),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _bio,
-            minLines: 2,
-            maxLines: 4,
-            maxLength: 350,
-            decoration: InputDecoration(
-              labelText: context.tr('Biography', 'النبذة الشخصية'),
-            ),
-          ),
-        ],
-      ),
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: Text(context.tr('Cancel', 'إلغاء')),
-      ),
-      CustomButton(
-        primary: true,
-        label: context.tr('Save', 'حفظ'),
-        onPressed: () => Navigator.pop(
-          context,
-          LocalProfile(name: _name.text.trim(), bio: _bio.text.trim()),
-        ),
-      ),
-    ],
   );
 }

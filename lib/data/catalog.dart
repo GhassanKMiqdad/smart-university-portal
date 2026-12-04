@@ -108,10 +108,6 @@ const technologies = [
       'Cross-platform interface development.',
       'تطوير واجهات متعددة المنصات.',
     ),
-    TextPair(
-      'Build responsive interfaces from reusable widgets and share Dart code across platforms.',
-      'ابنِ واجهات متجاوبة بعناصر قابلة لإعادة الاستخدام وشارك شيفرة دارت عبر المنصات.',
-    ),
   ),
   CatalogItem(
     'dart',
@@ -119,10 +115,6 @@ const technologies = [
     TextPair(
       'The programming language behind Flutter.',
       'لغة البرمجة المستخدمة في فلاتر.',
-    ),
-    TextPair(
-      'Practice types, collections, null safety and asynchronous programming.',
-      'تمرن على الأنواع والمجموعات وأمان القيم الفارغة والبرمجة غير المتزامنة.',
     ),
   ),
   CatalogItem(
@@ -132,10 +124,6 @@ const technologies = [
       'Object-oriented application development.',
       'تطوير التطبيقات بالبرمجة كائنية التوجه.',
     ),
-    TextPair(
-      'Explore classes, interfaces and common data structures in a portable language.',
-      'استكشف الأصناف والواجهات وهياكل البيانات الشائعة في لغة قابلة للنقل.',
-    ),
   ),
   CatalogItem(
     'python',
@@ -143,10 +131,6 @@ const technologies = [
     TextPair(
       'Scripting, automation and data analysis.',
       'البرمجة النصية والأتمتة وتحليل البيانات.',
-    ),
-    TextPair(
-      'Use readable scripts to transform datasets, automate tasks and prototype algorithms.',
-      'استخدم برامج نصية واضحة لتحويل البيانات وأتمتة المهام وتجربة الخوارزميات.',
     ),
   ),
   CatalogItem(
@@ -156,10 +140,6 @@ const technologies = [
       'Model, store and query data.',
       'نمذجة البيانات وتخزينها والاستعلام عنها.',
     ),
-    TextPair(
-      'Design tables with keys and use SQL to join, filter and summarize data.',
-      'صمم جداول ذات مفاتيح واستخدم SQL لربط البيانات وتصفيتها وتلخيصها.',
-    ),
   ),
   CatalogItem(
     'web',
@@ -167,10 +147,6 @@ const technologies = [
     TextPair(
       'Responsive and accessible websites.',
       'بناء مواقع متجاوبة وسهلة الوصول.',
-    ),
-    TextPair(
-      'Combine semantic HTML, CSS and JavaScript to build accessible interfaces.',
-      'ادمج HTML الدلالي وCSS وجافاسكربت لبناء واجهات سهلة الوصول.',
     ),
   ),
   CatalogItem(
@@ -180,37 +156,21 @@ const technologies = [
       'Protocols and connected systems.',
       'البروتوكولات والأنظمة المتصلة.',
     ),
-    TextPair(
-      'Learn how addressing, routing and protocols move information between systems.',
-      'تعلم كيف تنقل العنونة والتوجيه والبروتوكولات المعلومات بين الأنظمة.',
-    ),
   ),
   CatalogItem(
     'ai',
     TextPair('AI', 'الذكاء الاصطناعي'),
     TextPair('Models that learn from examples.', 'نماذج تتعلم من الأمثلة.'),
-    TextPair(
-      'Compare model predictions with held-out examples and communicate uncertainty.',
-      'قارن تنبؤات النماذج بأمثلة مستقلة ووضح مقدار عدم اليقين.',
-    ),
   ),
   CatalogItem(
     'cybersecurity',
     TextPair('Cybersecurity', 'الأمن السيبراني'),
     TextPair('Protect information and systems.', 'حماية المعلومات والأنظمة.'),
-    TextPair(
-      'Study access controls, software updates, backups and secure design principles.',
-      'ادرس التحكم في الوصول وتحديثات البرمجيات والنسخ الاحتياطي ومبادئ التصميم الآمن.',
-    ),
   ),
   CatalogItem(
     'cloud',
     TextPair('Cloud Computing', 'الحوسبة السحابية'),
     TextPair('Scalable computing and storage.', 'حوسبة وتخزين قابلان للتوسع.'),
-    TextPair(
-      'Study how cloud platforms provision compute and storage and how applications monitor their usage.',
-      'ادرس كيف تقدم المنصات موارد الحوسبة والتخزين وكيف تراقب التطبيقات استخدامها.',
-    ),
   ),
 ];
 
@@ -219,12 +179,6 @@ const projects = [
     'sofra',
     TextPair('Sofra', 'سفرة'),
     TextPair('A mobile food ordering concept.', 'فكرة تطبيق لطلب الطعام.'),
-    TextPair(
-      'Browse a sample menu, compare items and prototype an order summary.',
-      'تصفح قائمة طعام تجريبية وقارن الأصناف وصمم ملخص الطلب.',
-    ),
-    category: ProjectCategory.mobile,
-    tags: ['Flutter', 'Dart'],
   ),
   CatalogItem(
     'vision',
@@ -233,12 +187,6 @@ const projects = [
       'An accessible image description concept.',
       'فكرة لوصف الصور بصورة ميسرة.',
     ),
-    TextPair(
-      'Explore how captions, spoken feedback and confidence indicators can support image exploration.',
-      'استكشف كيف تساعد الأوصاف والنطق ومؤشرات الثقة في استكشاف الصور.',
-    ),
-    category: ProjectCategory.ai,
-    tags: ['Python', 'AI'],
   ),
   CatalogItem(
     'ai_learning',
@@ -247,23 +195,11 @@ const projects = [
       'Practice activities tailored to a learner.',
       'تمارين تتكيف مع المتعلم.',
     ),
-    TextPair(
-      'Prototype suggested exercises using topic difficulty and learner feedback.',
-      'صمم نموذجًا لاقتراح التمارين حسب صعوبة الموضوع وملاحظات المتعلم.',
-    ),
-    category: ProjectCategory.ai,
-    tags: ['Python', 'AI'],
   ),
   CatalogItem(
     'finance',
     TextPair('AI Finance', 'المالية الذكية'),
     TextPair('An illustrative spending dashboard.', 'لوحة توضيحية للنفقات.'),
-    TextPair(
-      'Categorize synthetic transactions and show spending patterns with charts.',
-      'صنف معاملات اصطناعية واعرض أنماط الإنفاق برسوم بيانية.',
-    ),
-    category: ProjectCategory.data,
-    tags: ['Python', 'SQL'],
   ),
   CatalogItem(
     'goalzone',
@@ -272,23 +208,11 @@ const projects = [
       'A mobile football fixture explorer.',
       'تطبيق جوال لاستكشاف مباريات كرة القدم.',
     ),
-    TextPair(
-      'Explore sample fixtures, schedules and team results in a compact match interface.',
-      'استكشف مباريات وجداول ونتائج فرق تجريبية في واجهة مختصرة.',
-    ),
-    category: ProjectCategory.mobile,
-    tags: ['Flutter', 'Dart'],
   ),
   CatalogItem(
     'commerce',
     TextPair('Smart E-Commerce', 'التجارة الإلكترونية الذكية'),
     TextPair('A storefront and cart prototype.', 'نموذج لمتجر وسلة مشتريات.'),
-    TextPair(
-      'Explore product browsing, accessible filters and a local checkout summary.',
-      'استكشف المنتجات والتصفية الميسرة وملخص طلب محلي.',
-    ),
-    category: ProjectCategory.web,
-    tags: ['HTML', 'JavaScript'],
   ),
   CatalogItem(
     'library_project',
@@ -297,12 +221,6 @@ const projects = [
       'A circulation and catalog prototype.',
       'نموذج للفهرسة وإدارة الإعارة.',
     ),
-    TextPair(
-      'Model books and loans to explore availability, due dates and returns.',
-      'نمذج الكتب والإعارات لتتبع التوفر ومواعيد الإرجاع.',
-    ),
-    category: ProjectCategory.data,
-    tags: ['Java', 'SQL'],
   ),
   CatalogItem(
     'cowork',
@@ -311,12 +229,6 @@ const projects = [
       'A shared workspace booking concept.',
       'فكرة لحجز مساحات العمل المشتركة.',
     ),
-    TextPair(
-      'Compare rooms and explore a shared calendar with conflict detection.',
-      'قارن الغرف واستكشف تقويمًا مشتركًا يكتشف تعارضات الحجز.',
-    ),
-    category: ProjectCategory.others,
-    tags: ['UX', 'SQL'],
   ),
   CatalogItem(
     'nesthire',
@@ -325,12 +237,6 @@ const projects = [
       'An AI recruitment workflow concept.',
       'فكرة لتنظيم سير التوظيف بدعم الذكاء الاصطناعي.',
     ),
-    TextPair(
-      'Prototype a recruiter dashboard for organizing applications and keeping decisions under human review.',
-      'صمم لوحة لتنظيم الطلبات وإبقاء قرارات التوظيف تحت المراجعة البشرية.',
-    ),
-    category: ProjectCategory.ai,
-    tags: ['Python', 'AI'],
   ),
   CatalogItem(
     'portal',
@@ -339,12 +245,6 @@ const projects = [
       'A bilingual student portal concept.',
       'فكرة لبوابة طلابية ثنائية اللغة.',
     ),
-    TextPair(
-      'Combine academic services, a technology catalog, project examples and a local profile in one app.',
-      'اجمع الخدمات الأكاديمية والتقنيات وأمثلة المشاريع والملف المحلي في تطبيق واحد.',
-    ),
-    category: ProjectCategory.web,
-    tags: ['Flutter', 'Dart'],
   ),
 ];
 

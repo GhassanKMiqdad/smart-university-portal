@@ -81,13 +81,3 @@ for name, box in {
     "home_graduation": (346,547,389,591),
 }.items():
     export(name, "home", box, max_width=220, feather=3)
-
-export("home_commerce", "home", (21,652,101,755), [
-    (21,652),(96,652),(100,683),(99,710),(91,735),(89,752),(21,752)
-], max_width=220, feather=2)
-export("home_library_project", "home", (178,651,251,739), [
-    (179,652),(249,652),(249,699),(230,706),(226,738),(179,738)
-], max_width=220, feather=2)
-export("home_vision", "home", (328,649,410,746), [
-    (329,650),(409,650),(409,699),(396,705),(393,744),(329,744)
-], max_width=220, feather=2)

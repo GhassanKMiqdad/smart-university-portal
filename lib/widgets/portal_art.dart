@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../animations/portal_motion.dart';
 import '../theme/portal_theme.dart';
 
 const _referenceArt = {
-  'home_commerce',
-  'home_library_project',
-  'home_vision',
   'home_students',
   'home_courses',
   'home_departments',
@@ -51,7 +47,6 @@ class PortalArt extends StatelessWidget {
     this.id, {
     super.key,
     this.size = 88,
-    this.floating = false,
     this.width,
     this.fit = BoxFit.contain,
     this.mirror = false,
@@ -59,7 +54,6 @@ class PortalArt extends StatelessWidget {
 
   final String id;
   final double size;
-  final bool floating;
   final double? width;
   final BoxFit fit;
   final bool mirror;
@@ -71,7 +65,7 @@ class PortalArt extends StatelessWidget {
         : _neonArt.contains(id)
         ? 'neon_$id.webp'
         : '$id.png';
-    final art = Image.asset(
+    return Image.asset(
       'assets/illustrations/$name',
       width: width ?? size,
       height: size,
@@ -79,7 +73,6 @@ class PortalArt extends StatelessWidget {
       matchTextDirection: mirror,
       excludeFromSemantics: true,
     );
-    return floating ? FloatingArt(child: art) : art;
   }
 }
 
@@ -105,18 +98,16 @@ class CampusHero extends StatelessWidget {
   const CampusHero({
     super.key,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.icon,
     required this.scene,
-    this.action,
     this.parallax = 0,
   });
 
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final IconData icon;
   final CampusScene scene;
-  final Widget? action;
   final double parallax;
 
   @override
@@ -198,18 +189,16 @@ class CampusHero extends StatelessWidget {
                                       height: 1.08,
                                     ),
                               ),
-                              const SizedBox(height: 7),
-                              Text(
-                                subtitle,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  height: 1.28,
-                                  color: Color(0xffdae8df),
+                              if (subtitle case final subtitle?) ...[
+                                const SizedBox(height: 7),
+                                Text(
+                                  subtitle,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    height: 1.28,
+                                    color: Color(0xffdae8df),
+                                  ),
                                 ),
-                              ),
-                              if (action != null) ...[
-                                const SizedBox(height: 12),
-                                action!,
                               ],
                             ],
                           ),

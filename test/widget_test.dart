@@ -5,18 +5,21 @@ import 'package:smart_university_portal/data/catalog.dart';
 import 'package:smart_university_portal/main.dart';
 import 'package:smart_university_portal/screens/services_screen.dart';
 import 'package:smart_university_portal/widgets/info_card.dart';
+import 'package:smart_university_portal/widgets/custom_button.dart';
 
 Finder tab(String name) => find.byKey(ValueKey('tab-$name'));
 
 Future<SharedPreferences> mount(
   WidgetTester tester, {
-  Map<String, Object> initial = const {'locale': 'en'},
-  bool splash = false,
+  Map<String, Object> initial = const {},
+  String language = 'en',
   bool reduced = false,
   Size size = const Size(390, 844),
   double scale = 1,
 }) async {
   tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.localesTestValue = [Locale(language)];
+  addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   tester.view.physicalSize = size;
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       FakeAccessibilityFeatures(disableAnimations: reduced);
@@ -26,9 +29,7 @@ Future<SharedPreferences> mount(
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   SharedPreferences.setMockInitialValues(initial);
   final preferences = await SharedPreferences.getInstance();
-  await tester.pumpWidget(
-    PortalApp(preferences: preferences, showSplash: splash),
-  );
+  await tester.pumpWidget(PortalApp(preferences: preferences));
   await tester.pump(const Duration(milliseconds: 700));
   return preferences;
 }
@@ -68,18 +69,13 @@ void main() {
     expect(stats.map((stat) => stat.$2), [2500, 120, 8, 85, 15, 95]);
   });
 
-  testWidgets('Bilingual splash opens Home after three seconds', (
+  testWidgets('Home opens directly with six cards and the required heart', (
     tester,
   ) async {
-    await mount(tester, splash: true);
-    expect(find.text('البوابة الجامعية الذكية'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
-    await tester.pump(const Duration(milliseconds: 2000));
-    expect(tab('home'), findsNothing);
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(tab('home'), findsOneWidget);
+    await mount(tester);
+    expect(find.text('Welcome Back'), findsOneWidget);
     expect(find.byType(InfoCard), findsNWidgets(6));
+    expect(find.byKey(const ValueKey('favorite')), findsOneWidget);
   });
 
   testWidgets('Favorite toggles repeatedly and survives tab changes', (
@@ -91,48 +87,26 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(tester.widget<IconButton>(heart).isSelected, true);
     await select(tester, 'services');
+    expect(heart, findsNothing);
+    await select(tester, 'home');
     expect(tester.widget<IconButton>(heart).isSelected, true);
     await tester.tap(heart);
     await tester.pump(const Duration(milliseconds: 500));
     expect(tester.widget<IconButton>(heart).isSelected, false);
   });
 
-  testWidgets(
-    'Services accept bilingual queries, show local detail and preserve search',
-    (tester) async {
-      await mount(tester);
-      await tester.tap(find.text('Explore Services'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 700));
-      final search = find.byType(TextField);
-      await tester.enterText(search, 'lIbRaRy');
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('Library'), findsOneWidget);
-      expect(find.text('Registration'), findsNothing);
-      await tester.enterText(search, 'المكتبة');
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('Library'), findsOneWidget);
-      await tester.tap(find.byTooltip('Details'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(
-        find.textContaining('No official service request'),
-        findsOneWidget,
-      );
-      await tester.tap(find.text('Close'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      await select(tester, 'home');
-      await select(tester, 'services');
-      expect(tester.widget<TextField>(search).controller?.text, 'المكتبة');
-      await tester.enterText(search, 'zzzzz');
-      await tester.pump();
-      expect(find.text('No results found'), findsOneWidget);
-      await tester.tap(find.text('Clear search'));
-      await tester.pump();
-      expect(find.text('No results found'), findsNothing);
-    },
-  );
+  testWidgets('Service cards expose their required actions', (tester) async {
+    await mount(tester);
+    await select(tester, 'services');
+    expect(find.byType(GridView), findsOneWidget);
+    expect(find.text('Registration'), findsOneWidget);
+    await tester.tap(find.byTooltip('View Registration'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Review your study plan'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+  });
 
   testWidgets('Technologies and projects scroll to their tenth items', (
     tester,
@@ -154,80 +128,6 @@ void main() {
     expect(find.text('Smart University Portal'), findsNWidgets(2));
   });
 
-  testWidgets('Project filters and details work and preserve selection', (
-    tester,
-  ) async {
-    await mount(tester);
-    await select(tester, 'projects');
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Mobile'));
-    await tester.pump(const Duration(milliseconds: 650));
-    expect(find.text('Sofra'), findsOneWidget);
-    expect(find.text('AI Vision Assistant'), findsNothing);
-    await tester.tap(find.text('Sofra'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 560));
-    expect(find.text('Sample project concept'), findsOneWidget);
-    Navigator.of(tester.element(find.text('Sample project concept'))).pop();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 460));
-    await select(tester, 'home');
-    await select(tester, 'projects');
-    expect(
-      tester
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Mobile'))
-          .selected,
-      true,
-    );
-  });
-
-  testWidgets(
-    'Header search opens local details and saved projects keep state',
-    (tester) async {
-      await mount(tester, reduced: true);
-      await tester.tap(find.byTooltip('Search portal'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'Database');
-      await tester.pump();
-      await tester.tap(find.widgetWithText(ListTile, 'Database'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Design tables with keys'), findsOneWidget);
-      Navigator.of(
-        tester.element(find.textContaining('Design tables with keys')),
-      ).pop();
-      await tester.pumpAndSettle();
-      await select(tester, 'projects');
-      await tester.tap(find.byTooltip('Save project').first);
-      await tester.pump();
-      expect(find.byTooltip('Remove saved project'), findsOneWidget);
-      await select(tester, 'home');
-      await select(tester, 'projects');
-      expect(find.byTooltip('Remove saved project'), findsOneWidget);
-    },
-  );
-
-  testWidgets('Home shortcuts reuse project details and the Projects tab', (
-    tester,
-  ) async {
-    await mount(tester, reduced: true);
-    final navTop = tester.getTopLeft(tab('home')).dy;
-    final preview = find.text(projects[5].title.en);
-    await tester.ensureVisible(preview);
-    await tester.tap(preview);
-    await tester.pump();
-    expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.text('Sample project concept'), findsOneWidget);
-    await tester.tap(find.text('Close'));
-    await tester.pump();
-    expect(find.byType(AlertDialog), findsNothing);
-    await tester.ensureVisible(find.text('View All'));
-    await tester.tap(find.text('View All'));
-    await tester.pump();
-    expect(find.text('All'), findsOneWidget);
-    expect(tester.getTopLeft(tab('home')).dy, navTop);
-    expect(find.byTooltip('Project previews 2'), findsNothing);
-    expect(find.byTooltip('Technology spotlight'), findsNothing);
-  });
-
   testWidgets('Profile contact buttons scroll above the floating navigation', (
     tester,
   ) async {
@@ -246,50 +146,40 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Arabic changes direction and persists when remounting', (
-    tester,
-  ) async {
-    final preferences = await mount(tester);
-    await tester.tap(find.byKey(const ValueKey('language')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 330));
-    await tester.tap(find.text('العربية'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 420));
-    expect(find.text('أهلًا بعودتك'), findsOneWidget);
-    expect(
-      Directionality.of(tester.element(find.text('أهلًا بعودتك'))),
-      TextDirection.rtl,
-    );
-    expect(preferences.getString('locale'), 'ar');
-    await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(
-      PortalApp(preferences: preferences, showSplash: false),
-    );
-    await tester.pump();
-    expect(find.text('أهلًا بعودتك'), findsOneWidget);
+  testWidgets('Arabic device locale uses right-to-left layout', (tester) async {
+    await mount(tester, language: 'ar', reduced: true);
+    final welcome = find.text('أهلًا بعودتك');
+    expect(welcome, findsOneWidget);
+    expect(Directionality.of(tester.element(welcome)), TextDirection.rtl);
   });
 
   testWidgets(
-    'Profile editing saves locally and missing CV gets an honest state',
+    'Profile displays the student and four required contact buttons',
     (tester) async {
-      final preferences = await mount(tester, reduced: true);
+      await mount(
+        tester,
+        reduced: true,
+        initial: {
+          'profile-name': 'Test Student',
+          'profile-bio': 'Test biography',
+        },
+      );
       await select(tester, 'profile');
-      await tester.tap(find.text('Edit Profile'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
-      await tester.enterText(find.byType(TextField).first, 'Test Student');
-      await tester.enterText(find.byType(TextField).last, 'Test biography');
-      await tester.tap(find.text('Save'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
       expect(find.text('Test Student'), findsOneWidget);
-      expect(preferences.getString('profile-name'), 'Test Student');
-      await tester.ensureVisible(find.text('Download CV'));
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(find.text('Download CV'));
+      expect(find.text('Test biography'), findsOneWidget);
+      for (final label in [
+        'Email',
+        'Phone',
+        'University Website',
+        'Download CV',
+      ]) {
+        expect(find.widgetWithText(CustomButton, label), findsOneWidget);
+      }
+      final download = find.text('Download CV');
+      await tester.ensureVisible(download);
+      await tester.tap(download);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 320));
+      await tester.pump(const Duration(milliseconds: 340));
       expect(
         find.text('No CV has been added to this profile.'),
         findsOneWidget,
@@ -304,7 +194,7 @@ void main() {
         (tester) async {
           await mount(
             tester,
-            initial: {'locale': language},
+            language: language,
             reduced: true,
             scale: width <= 360 ? 1.55 : 1.25,
             size: Size(width, width > 430 ? 390 : 844),

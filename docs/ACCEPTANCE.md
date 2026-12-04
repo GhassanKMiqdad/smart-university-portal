@@ -17,17 +17,7 @@ The profile interface and contact controls are implemented. Completion of the pe
 | A11 | Layout/scroll | SingleChildScrollView, ListView, GridView, Row, Column, Expanded used appropriately |
 | A12 | Styling | Colors, shadows, rounded corners; no duplicated card implementations |
 
-## Approved enhancements
-- Splash opens Home after about 3 seconds, original logo and three dots, no spinner.
-- Five tabs all navigate; active indicator changes and tabs maintain state.
-- Home keeps one welcome section and one set of three project previews. The project shortcut selects the existing Projects tab. The same detail dialog opens from previews, search and the catalog. Nonfunctional announcements and supplementary counters were removed.
-- Both AR/EN locales cover all screens, RTL works, persists after restart; no overflow at narrow widths, larger text or landscape where supported.
-- Home uses Bento statistics; services and technologies use rich independent art; projects show unique art, profile is replaceable and not fabricated. Compare screenshots to all six references, record discrepancies.
-- Search, filters, details, favorite and contact buttons behave as documented. Local content works offline; external contact links do not imply offline connectivity.
-- Animation: reveal, float, glow, count-up, parallax, press, tab indicator and page transitions are visibly implemented; reduced-motion setting and disposal work. Document any missing advanced effect and whether artwork is 2.5D or actual 3D.
-- No full reference-screen PNG embedded as a rendered screen. No unlicensed assets, false real campus imagery, fabricated personal facts or dead controls.
-
-The comparison uses browser captures of the previous and refreshed designs at 390 × 700. The refreshed design uses separate section illustrations, darker surfaces with quieter borders, larger card text, and a high-contrast floating navigation bar. The app follows the PDF's service and technology names, shows six Home statistics, and opens five tabs. The Profile comparison reflects the placeholder portrait and empty certificate list. The animated art uses layered illustrations with Flutter perspective transforms.
+The five tabs directly organize the PDF's required sections. The design uses emerald and gold, section illustrations, a responsive statistics layout, and a floating navigation bar. The generic build uses placeholder profile assets, and personal details can be set in private builds. The assignment requires the Email button, which opens an email app when an address is configured.
 
 ## Verification commands (run if available)
 ```sh
@@ -41,4 +31,4 @@ flutter build web
 # only where Android toolchain is installed:
 flutter build apk --debug
 ```
-If CI is added, pin a compatible Flutter version and verify steps. Test data cardinality, locale switching, favorite toggle, tab selection, service detail, filters, project list, CV missing state, splash transition, overflow at 320/360/390/430 dp, and reduced motion. Avoid pumpAndSettle on infinite animations; use bounded pumps. Run integration/screenshot checks if runtime is available. Save actual screenshots under docs/screenshots/ (do not copy mockups as evidence).
+The checks cover entry counts, the welcome heart, service actions, the technology grid, project list, contact buttons, and responsive Arabic and English layouts.

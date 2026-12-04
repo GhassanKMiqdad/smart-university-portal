@@ -1,12 +1,8 @@
 # Smart University Portal
 
-A Flutter assignment for Al-Aqsa University. The bilingual splash opens five tabs for Home, Services, Technologies, Projects and Profile. Home previews and search results use the same detail dialogs as the catalog tabs.
+A Flutter implementation of Assignment 03 for Al-Aqsa University. The five tabs contain the welcome and statistics, academic services, technologies, student projects, and student profile with contact actions.
 
-Version 1.1 introduces an emerald and champagne-gold design with original campus and section art, larger catalog text, and separate artwork and copy areas on project cards.
-
-## Android download
-
-[تحميل تطبيق الجامعة لأندرويد ARM64](https://github.com/GhassanKMiqdad/smart-university-portal/raw/refs/heads/submission-apk/Smart_University_Portal-lab-arm64.apk)
+The emerald and champagne-gold design uses original campus and section art, responsive cards, and floating navigation.
 
 ## Run
 
@@ -33,33 +29,34 @@ The Android command requires Android SDK 36, NDK 28.2.13676358 and JDK 17 or 21.
 
 ## Data and customization
 
-- The system language selects English or Arabic when supported. English is the fallback. Use the globe in the header to set and save a preference.
-- The portal has no sign-in or backend. Service cards offer local guidance. Statistics and projects are explicitly illustrative examples.
-- Edit the name and bio from Profile. Edits stay on the device or in browser storage. The Website button opens the university website.
-- Build with `--dart-define-from-file=/path/to/profile.json` to set the initial identity and activate the contact links. The phone accepts an international number and the CV requires an HTTPS link.
+- The app follows the device language for English and Arabic.
+- Statistics and student projects are illustrative. The services open local academic guidance.
+- Use `--dart-define-from-file=/path/to/profile.json` for the student profile. Keep configuration files with personal details in the private build workspace.
 
 ```json
 {
   "PROFILE_NAME": "",
+  "PROFILE_NAME_AR": "",
   "PROFILE_BIO": "",
   "PROFILE_EMAIL": "",
   "PROFILE_PHONE": "",
   "PROFILE_CV_URL": "",
+  "PROFILE_CV_ASSET": "",
   "PROFILE_PORTRAIT": ""
 }
 ```
 
-For a custom portrait, add the image to `assets/`, include its path under `flutter.assets` in `pubspec.yaml`, and use the same path in `PROFILE_PORTRAIT`. Add certificate titles to `profileCertificates` in `lib/data/local_profile.dart`. Build values are visible to recipients of the app.
+An HTTPS address in `PROFILE_CV_URL` opens externally. Android can save a bundled PDF through the system document picker when `PROFILE_CV_ASSET` points to a declared Flutter asset. Add a private portrait in the same manner and set `PROFILE_PORTRAIT`. Set certificate titles in `lib/data/local_profile.dart` when they are available. Anyone who receives a personalized build can see its embedded profile and CV.
 
 Run `python tool/extract_reference_art.py` with Pillow to rebuild the masked design artwork. Run `blender -b -t 5 --python tool/render_art.py -- portrait` from the project root to regenerate the default portrait.
 
 ## Evidence
 
 - [Assignment 03](docs/Assignment_03.pdf)
-- [Acceptance checklist](docs/ACCEPTANCE.md) and [design before and after](docs/screenshots/design-comparison.jpg)
+- [Acceptance checklist](docs/ACCEPTANCE.md) and [current screens](docs/screenshots/design-comparison.jpg)
 - [Original design references](design/REFERENCES.md) and [asset provenance](docs/ASSET_MANIFEST.md)
 
-The submission was checked on Flutter 3.35.7 and Dart 3.9.2. Formatting was clean, analysis reported no issues, and all 23 tests passed. Chromium opened all five tabs in both languages and checked Arabic at mobile, landscape, and desktop widths with no browser errors or external asset requests. The ARM64 APK was built and its signature was verified. The lab SDK version and installation on a physical device are pending verification. The default build still needs the student's approved contact details, identity, portrait, CV, and certificate titles.
+Verified on Flutter 3.35.7 and Dart 3.9.2. Analysis reported no issues and all 20 repository tests passed. Chromium opened the five tabs in English and Arabic on mobile, landscape, and desktop viewports. The private Android release test checked the configured names, phone action, and delivery of the bundled PDF to the document-saving channel. The signed ARM64 APK was inspected. Physical-device installation remains pending.
 
 For repeatable browser captures, install Python Playwright and Chromium, serve `build/web` locally, and run the screenshot check.
 

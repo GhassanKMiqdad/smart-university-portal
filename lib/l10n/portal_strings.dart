@@ -7,16 +7,6 @@ class TextPair {
   final String ar;
 
   String of(BuildContext context) => isArabic(context) ? ar : en;
-
-  bool matches(String query) =>
-      normalize(en).contains(query) || normalize(ar).contains(query);
-
-  static String normalize(String value) => value
-      .trim()
-      .toLowerCase()
-      .replaceAll(RegExp(r'[ـً-ْٰ]'), '')
-      .replaceAll(RegExp(r'[أإآ]'), 'ا')
-      .replaceAll('ى', 'ي');
 }
 
 bool isArabic(BuildContext context) =>

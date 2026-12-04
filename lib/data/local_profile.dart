@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/portal_strings.dart';
@@ -13,7 +14,10 @@ const exampleBio = TextPair(
   'A Networks and Mobile student at Al-Aqsa University.',
   'طالب في تخصص شبكات وموبايل في جامعة الأقصى.',
 );
-const profileName = String.fromEnvironment('PROFILE_NAME');
+const profileName = TextPair(
+  String.fromEnvironment('PROFILE_NAME'),
+  String.fromEnvironment('PROFILE_NAME_AR'),
+);
 const profileBio = String.fromEnvironment('PROFILE_BIO');
 const profilePortrait = String.fromEnvironment('PROFILE_PORTRAIT');
 const profileCertificates = <TextPair>[];
@@ -21,6 +25,7 @@ const profileCertificates = <TextPair>[];
 const profileEmail = String.fromEnvironment('PROFILE_EMAIL');
 const profilePhone = String.fromEnvironment('PROFILE_PHONE');
 const profileCvUrl = String.fromEnvironment('PROFILE_CV_URL');
+const profileCvAsset = String.fromEnvironment('PROFILE_CV_ASSET');
 
 final universityWebsite = Uri.https('www.alaqsa.edu.ps');
 
@@ -53,15 +58,18 @@ class LocalProfile {
   const LocalProfile({this.name = '', this.bio = ''});
 
   factory LocalProfile.load(SharedPreferences preferences) => LocalProfile(
-    name: preferences.getString('profile-name') ?? profileName,
+    name: preferences.getString('profile-name') ?? '',
     bio: preferences.getString('profile-bio') ?? profileBio,
   );
 
   final String name;
   final String bio;
 
-  Future<void> save(SharedPreferences preferences) async {
-    await preferences.setString('profile-name', name);
-    await preferences.setString('profile-bio', bio);
+  String nameOf(BuildContext context) {
+    final localized = profileName.of(context);
+    if (localized.isNotEmpty) return localized;
+    final other = isArabic(context) ? profileName.en : profileName.ar;
+    if (other.isNotEmpty) return other;
+    return name.isEmpty ? exampleName.of(context) : name;
   }
 }
