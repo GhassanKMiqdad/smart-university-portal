@@ -1,5 +1,5 @@
 # Smart University Portal
 
-[تحميل تطبيق الجامعة لأندرويد ARM64](https://github.com/GhassanKMiqdad/smart-university-portal/releases/download/android-v1.0.0/Smart_University_Portal-arm64-debug.apk)
+[تحميل نسخة Assignment 03 لأندرويد ARM64](https://github.com/GhassanKMiqdad/smart-university-portal/raw/refs/heads/submission-apk/Smart-University-Portal-Assignment03-arm64.apk)
 
-نسخة تجريبية لمشروع البوابة الجامعية الذكية. بعد التنزيل، افتح ملف الـAPK على هاتف أندرويد واضغط تثبيت.
+[كود المشروع وتعليمات التشغيل](https://github.com/GhassanKMiqdad/smart-university-portal)
