@@ -4,6 +4,8 @@
 
 [ورقة الواجب](docs/Assignment_03.pdf) · [مطابقة البنود مع الكود](docs/ACCEPTANCE.md) · [التصميم قبل وبعد](docs/screenshots/design-comparison.jpg)
 
+[تحميل نسخة Android العامة لأجهزة ARM64](https://github.com/GhassanKMiqdad/smart-university-portal/raw/refs/heads/submission-apk/Smart-University-Portal-Assignment03-arm64.apk)
+
 ## تشغيل Android على Windows
 
 استخدم JDK 21 مثبتًا، وهو الإصدار الذي نجح معه البناء على Flutter 3.50.1. بدأ التحقق بـ JDK 21 مع Gradle 8.12 وAGP 8.9.1. بعد تصحيح Java، فرض Flutter حدًا أدنى أحدث لـ Gradle، وفشل البناء أيضًا عند تجاوز الفحص وعند تجربة الحدود الدنيا وحدها. إعدادات المشروع الحالية مجرّبة مع Gradle 9.5.0 وAGP 9.3.1 وKotlin 2.4.20. إعدادات `sourceCompatibility` و`targetCompatibility` و`jvmTarget` تخص هدف الترجمة. يختار Flutter وAndroid Studio الـ JDK المستخدم لتشغيل Gradle.
