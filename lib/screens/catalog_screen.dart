@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../animations/portal_motion.dart';
-import '../l10n/portal_strings.dart';
 import '../models/catalog_item.dart';
 import '../theme/portal_theme.dart';
 import '../widgets/catalog_detail.dart';
@@ -20,14 +18,13 @@ class CatalogScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final services = scene == CampusScene.services;
     return NestedScrollView(
+      key: PageStorageKey(scene),
       headerSliverBuilder: (context, _) => [
         SliverPadding(
           padding: const EdgeInsets.only(bottom: 14),
           sliver: SliverToBoxAdapter(
             child: CampusHero(
-              title: services
-                  ? context.tr('University Services', 'الخدمات الجامعية')
-                  : context.tr('Technologies', 'التقنيات'),
+              title: services ? 'University Services' : 'Technologies',
               icon: services ? Icons.grid_view_rounded : Icons.code_rounded,
               scene: scene,
             ),
@@ -46,7 +43,7 @@ class CatalogScreen extends StatelessWidget {
               (services ? (columns == 1 ? 112.0 : 158.0) : 106.0) +
               (scale - 1).clamp(0.0, 3.0) * 145;
           return GridView.builder(
-            key: PageStorageKey(scene),
+            key: const PageStorageKey('catalog-grid'),
             padding: EdgeInsets.fromLTRB(
               pageGutter,
               0,
@@ -62,16 +59,12 @@ class CatalogScreen extends StatelessWidget {
             ),
             itemBuilder: (context, index) {
               final item = items[index];
-              return Reveal(
-                key: ValueKey(item.id),
-                order: index,
-                child: services
-                    ? ServiceCard(
-                        item: item,
-                        onOpen: () => showServiceDetail(context, item),
-                      )
-                    : _TechnologyCard(item: item),
-              );
+              return services
+                  ? ServiceCard(
+                      item: item,
+                      onOpen: () => showServiceDetail(context, item),
+                    )
+                  : _TechnologyCard(item: item);
             },
           );
         },
@@ -101,7 +94,7 @@ class _TechnologyCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  item.title.of(context),
+                  item.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -113,7 +106,7 @@ class _TechnologyCard extends StatelessWidget {
                 const SizedBox(height: 5),
                 Flexible(
                   child: Text(
-                    item.description.of(context),
+                    item.description,
                     maxLines: 4,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(

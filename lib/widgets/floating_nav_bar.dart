@@ -2,20 +2,19 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
-import '../l10n/portal_strings.dart';
 import '../theme/portal_theme.dart';
 
 enum PortalTab {
-  home(Icons.home_outlined, TextPair('Home', 'الرئيسية')),
-  services(Icons.grid_view_rounded, TextPair('Services', 'الخدمات')),
-  technologies(Icons.code_rounded, TextPair('Technologies', 'التقنيات')),
-  projects(Icons.layers_outlined, TextPair('Projects', 'المشاريع')),
-  profile(Icons.person_outline_rounded, TextPair('Profile', 'الملف الشخصي'));
+  home(Icons.home_outlined, 'Home'),
+  services(Icons.grid_view_rounded, 'Services'),
+  technologies(Icons.code_rounded, 'Technologies'),
+  projects(Icons.layers_outlined, 'Projects'),
+  profile(Icons.person_outline_rounded, 'Profile');
 
   const PortalTab(this.icon, this.label);
 
   final IconData icon;
-  final TextPair label;
+  final String label;
 }
 
 class FloatingNavBar extends StatelessWidget {
@@ -104,7 +103,7 @@ class FloatingNavBar extends StatelessWidget {
                               child: Semantics(
                                 selected: tab == current,
                                 button: true,
-                                label: tab.label.of(context),
+                                label: tab.label,
                                 child: InkWell(
                                   key: ValueKey('tab-${tab.name}'),
                                   onTap: () => onSelected(tab),
@@ -134,7 +133,7 @@ class FloatingNavBar extends StatelessWidget {
                                           child: FittedBox(
                                             fit: BoxFit.scaleDown,
                                             child: Text(
-                                              tab.label.of(context),
+                                              tab.label,
                                               style: TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: tab == current

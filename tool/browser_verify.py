@@ -9,10 +9,7 @@ from playwright.sync_api import sync_playwright
 OUTPUT = Path(os.environ.get('PORTAL_CAPTURE_DIR', Path(__file__).resolve().parents[1] / 'docs' / 'screenshots'))
 OUTPUT.mkdir(parents=True, exist_ok=True)
 URL = os.environ.get('PORTAL_VERIFICATION_URL', 'http://127.0.0.1:3000')
-TABS = {
-    'en': dict(home='Home', services='Services', technologies='Technologies', projects='Projects', profile='Profile'),
-    'ar': dict(home='الرئيسية', services='الخدمات', technologies='التقنيات', projects='المشاريع', profile='الملف الشخصي'),
-}
+TABS = ['Home', 'Services', 'Technologies', 'Projects', 'Profile']
 errors = []
 remote = []
 
@@ -50,30 +47,29 @@ with sync_playwright() as p:
         else:
             route.continue_()
 
-    for language, locale in [('en', 'en-US'), ('ar', 'ar')]:
-        context = browser.new_context(
-            viewport={'width': 390, 'height': 700},
-            device_scale_factor=1,
-            locale=locale,
-            is_mobile=True,
-            has_touch=True,
-        )
-        context.route('**/*', local_only)
-        page = context.new_page()
-        page.on('pageerror', lambda error: errors.append(str(error)))
-        page.on('console', lambda message: errors.append(message.text) if message.type == 'error' else None)
-        page.goto(URL, wait_until='domcontentloaded', timeout=90000)
-        page.wait_for_selector('flt-glass-pane', state='attached', timeout=60000)
-        activate_semantics(page)
-        for key, label in TABS[language].items():
+    context = browser.new_context(
+        viewport={'width': 390, 'height': 700},
+        device_scale_factor=1,
+        locale='en-US',
+        is_mobile=True,
+        has_touch=True,
+    )
+    context.route('**/*', local_only)
+    page = context.new_page()
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.on('console', lambda message: errors.append(message.text) if message.type == 'error' else None)
+    page.goto(URL, wait_until='domcontentloaded', timeout=90000)
+    page.wait_for_selector('flt-glass-pane', state='attached', timeout=60000)
+    activate_semantics(page)
+    for label in TABS:
+        tab(page, label)
+        capture(page, f'{label.lower()}-en.png')
+    for width, height in [(320, 844), (430, 844), (844, 390), (1200, 900)]:
+        page.set_viewport_size({'width': width, 'height': height})
+        for label in TABS:
             tab(page, label)
-            capture(page, f'{key}-{language}.png')
-        for width, height in [(320, 844), (430, 844), (844, 390), (1200, 900)]:
-            page.set_viewport_size({'width': width, 'height': height})
-            for label in TABS[language].values():
-                tab(page, label)
-            print(f'Chromium {language} {width}×{height}: all five tabs')
-        context.close()
+        print(f'Chromium {width}×{height}: all five tabs')
+    context.close()
     assert not errors, errors
     assert not remote, remote
-    print('Ten screenshots saved. No browser errors or external asset requests.')
+    print('Five screenshots saved. No browser errors or external asset requests.')

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../l10n/portal_strings.dart';
 import '../models/catalog_item.dart';
 import 'portal_art.dart';
 
@@ -9,14 +8,14 @@ Future<void> showServiceDetail(BuildContext context, CatalogItem item) =>
       context: context,
       builder: (context) => AlertDialog(
         icon: PortalArt(item.id, size: 112),
-        title: Text(item.title.of(context)),
+        title: Text(item.title),
         content: SingleChildScrollView(
-          child: Text((item.detail ?? item.description).of(context)),
+          child: Text((item.detail ?? item.description)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(context.tr('Close', 'إغلاق')),
+            child: Text('Close'),
           ),
         ],
       ),

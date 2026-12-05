@@ -27,13 +27,10 @@ class ProjectTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                item.title.of(context),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+              Text(item.title, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 5),
               Text(
-                item.description.of(context),
+                item.description,
                 style: const TextStyle(fontSize: 13, height: 1.3, color: muted),
               ),
             ],

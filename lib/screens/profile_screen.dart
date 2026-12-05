@@ -1,12 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../animations/portal_motion.dart';
 import '../data/local_profile.dart';
-import '../l10n/portal_strings.dart';
 import '../theme/portal_theme.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/floating_nav_bar.dart';
@@ -15,9 +12,7 @@ import '../widgets/portal_art.dart';
 import '../widgets/section_card.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key, required this.preferences});
-
-  final SharedPreferences preferences;
+  const ProfileScreen({super.key});
   static const _documents = MethodChannel('smart_university_portal/documents');
 
   void _notice(BuildContext context, String message) =>
@@ -48,27 +43,15 @@ class ProfileScreen extends StatelessWidget {
   Future<void> _email(BuildContext context) => _openContact(
     context,
     emailLink(profileEmail),
-    missingMessage: context.tr(
-      'No personal email is configured.',
-      'لم يتم إضافة بريد إلكتروني شخصي.',
-    ),
-    failureMessage: context.tr(
-      'Could not open an email app.',
-      'تعذر فتح تطبيق البريد الإلكتروني.',
-    ),
+    missingMessage: 'No personal email is configured.',
+    failureMessage: 'Could not open an email app.',
   );
 
   Future<void> _phone(BuildContext context) => _openContact(
     context,
     phoneLink(profilePhone),
-    missingMessage: context.tr(
-      'No personal phone number is configured.',
-      'لم يتم إضافة رقم هاتف شخصي.',
-    ),
-    failureMessage: context.tr(
-      'Could not open the phone app.',
-      'تعذر فتح تطبيق الهاتف.',
-    ),
+    missingMessage: 'No personal phone number is configured.',
+    failureMessage: 'Could not open the phone app.',
   );
 
   Future<void> _cv(BuildContext context) async {
@@ -82,14 +65,11 @@ class ProfileScreen extends StatelessWidget {
           bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
         );
         if (saved == true && context.mounted) {
-          _notice(context, context.tr('CV saved.', 'تم حفظ السيرة الذاتية.'));
+          _notice(context, 'CV saved.');
         }
       } catch (_) {
         if (context.mounted) {
-          _notice(
-            context,
-            context.tr('Could not save the CV.', 'تعذّر حفظ السيرة الذاتية.'),
-          );
+          _notice(context, 'Could not save the CV.');
         }
       }
       return;
@@ -97,40 +77,20 @@ class ProfileScreen extends StatelessWidget {
     await _openContact(
       context,
       cvLink(profileCvUrl),
-      missingMessage: context.tr(
-        'No CV has been added to this profile.',
-        'لم تُضف سيرة ذاتية إلى هذا الملف.',
-      ),
-      failureMessage: context.tr(
-        'Could not open the CV link.',
-        'تعذر فتح رابط السيرة الذاتية.',
-      ),
+      missingMessage: 'No CV has been added to this profile.',
+      failureMessage: 'Could not open the CV link.',
     );
   }
 
   Future<void> _website(BuildContext context) => _openContact(
     context,
     universityWebsite,
-    missingMessage: context.tr(
-      'No university website is configured.',
-      'لم يضف رابط لموقع الجامعة.',
-    ),
-    failureMessage: context.tr(
-      'The university website could not open. www.alaqsa.edu.ps',
-      'تعذر فتح موقع الجامعة. www.alaqsa.edu.ps',
-    ),
+    missingMessage: 'No university website is configured.',
+    failureMessage: 'The university website could not open. www.alaqsa.edu.ps',
   );
-
-  static const _skills = [
-    (TextPair('Networking', 'الشبكات'), 'networking'),
-    (TextPair('Mobile Development', 'تطوير تطبيقات الجوال'), 'flutter'),
-    (TextPair('Flutter', 'فلاتر'), 'flutter'),
-    (TextPair('Dart', 'دارت'), 'dart'),
-  ];
 
   @override
   Widget build(BuildContext context) {
-    final profile = LocalProfile.load(preferences);
     final type = Theme.of(context).textTheme;
     return SingleChildScrollView(
       key: const PageStorageKey('profile'),
@@ -179,14 +139,8 @@ class ProfileScreen extends StatelessWidget {
                           children: [
                             _Portrait(
                               label: profilePortrait.isEmpty
-                                  ? context.tr(
-                                      'Student portrait placeholder',
-                                      'صورة طالب بديلة',
-                                    )
-                                  : context.tr(
-                                      'Student portrait',
-                                      'صورة الطالب',
-                                    ),
+                                  ? 'Student portrait placeholder'
+                                  : 'Student portrait',
                             ),
                             const SizedBox(width: 14),
                             Expanded(
@@ -194,7 +148,9 @@ class ProfileScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    profile.nameOf(context),
+                                    profileName.isEmpty
+                                        ? exampleName
+                                        : profileName,
                                     style: type.headlineMedium?.copyWith(
                                       fontSize: 22,
                                     ),
@@ -202,11 +158,11 @@ class ProfileScreen extends StatelessWidget {
                                   const SizedBox(height: 6),
                                   _ProfileLine(
                                     icon: Icons.school_outlined,
-                                    text: major.of(context),
+                                    text: major,
                                   ),
                                   _ProfileLine(
                                     icon: Icons.account_balance_outlined,
-                                    text: university.of(context),
+                                    text: university,
                                   ),
                                 ],
                               ),
@@ -226,11 +182,11 @@ class ProfileScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SectionCard(
-                  title: context.tr('About Me', 'نبذة عني'),
+                  title: 'About Me',
                   icon: Icons.person_outline_rounded,
                   highlight: true,
                   child: Text(
-                    profile.bio.isEmpty ? exampleBio.of(context) : profile.bio,
+                    profileBio.isEmpty ? exampleBio : profileBio,
                     style: const TextStyle(
                       fontSize: 13,
                       height: 1.46,
@@ -240,10 +196,10 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 SectionHeading(
-                  title: context.tr('Technical Skills', 'المهارات التقنية'),
+                  title: 'Technical Skills',
                   icon: Icons.code_rounded,
                   trailing: Text(
-                    context.tr('Coursework', 'مجالات الدراسة'),
+                    'Coursework',
                     style: const TextStyle(fontSize: 11, color: muted),
                   ),
                 ),
@@ -252,30 +208,25 @@ class ProfileScreen extends StatelessWidget {
                   spacing: 5,
                   runSpacing: 1,
                   children: [
-                    for (final (index, (tag, art)) in _skills.indexed)
-                      Reveal(
-                        order: index,
-                        child: Chip(
-                          avatar: PortalArt(art, size: 17),
-                          visualDensity: VisualDensity.compact,
-                          padding: const EdgeInsets.symmetric(horizontal: 2),
-                          labelPadding: const EdgeInsets.symmetric(
-                            horizontal: 2,
-                          ),
-                          shape: const StadiumBorder(),
-                          backgroundColor: panel,
-                          side: const BorderSide(color: Color(0xff93c6af)),
-                          label: Text(
-                            tag.of(context),
-                            style: const TextStyle(fontSize: 11),
-                          ),
+                    for (final (label, art) in profileSkills)
+                      Chip(
+                        avatar: PortalArt(art, size: 17),
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+                        shape: const StadiumBorder(),
+                        backgroundColor: panel,
+                        side: const BorderSide(color: Color(0xff93c6af)),
+                        label: Text(
+                          label,
+                          style: const TextStyle(fontSize: 11),
                         ),
                       ),
                   ],
                 ),
                 const SizedBox(height: 14),
                 SectionHeading(
-                  title: context.tr('Certificates', 'الشهادات'),
+                  title: 'Certificates',
                   icon: Icons.workspace_premium_outlined,
                 ),
                 const SizedBox(height: 8),
@@ -295,10 +246,7 @@ class ProfileScreen extends StatelessWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            context.tr(
-                              'No certificates added.',
-                              'لم تُضف شهادات بعد.',
-                            ),
+                            'No certificates added.',
                             style: const TextStyle(fontSize: 12, color: muted),
                           ),
                         ),
@@ -306,47 +254,26 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   )
                 else
-                  GoldSweep(
-                    child: Wrap(
-                      spacing: 5,
-                      runSpacing: 5,
-                      children: [
-                        for (final certificate in profileCertificates)
-                          Chip(label: Text(certificate.of(context))),
-                      ],
-                    ),
+                  Wrap(
+                    spacing: 5,
+                    runSpacing: 5,
+                    children: [
+                      for (final certificate in profileCertificates)
+                        Chip(label: Text(certificate)),
+                    ],
                   ),
                 const SizedBox(height: 8),
-                SectionHeading(
-                  title: context.tr('Contact Me', 'تواصل معي'),
-                  icon: Icons.send_outlined,
-                ),
+                SectionHeading(title: 'Contact Me', icon: Icons.send_outlined),
                 const SizedBox(height: 5),
                 LayoutBuilder(
                   builder: (context, constraints) {
                     const gap = 8.0;
                     final width = (constraints.maxWidth - gap) / 2;
                     final actions = [
-                      (
-                        context.tr('Email', 'البريد الإلكتروني'),
-                        Icons.mail_outline,
-                        _email,
-                      ),
-                      (
-                        context.tr('Phone', 'الهاتف'),
-                        Icons.phone_outlined,
-                        _phone,
-                      ),
-                      (
-                        context.tr('University Website', 'موقع الجامعة'),
-                        Icons.language_rounded,
-                        _website,
-                      ),
-                      (
-                        context.tr('Download CV', 'تحميل السيرة الذاتية'),
-                        Icons.download_rounded,
-                        _cv,
-                      ),
+                      ('Email', Icons.mail_outline, _email),
+                      ('Phone', Icons.phone_outlined, _phone),
+                      ('University Website', Icons.language_rounded, _website),
+                      ('Download CV', Icons.download_rounded, _cv),
                     ];
                     return Wrap(
                       spacing: gap,
@@ -404,31 +331,29 @@ class _Portrait extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: label,
     image: true,
-    child: GoldSweep(
-      child: Container(
-        width: 90,
-        height: 98,
-        decoration: BoxDecoration(
-          gradient: const RadialGradient(
-            center: Alignment.topRight,
-            colors: [Color(0xff3d6555), panel, deep],
-          ),
-          border: Border.all(color: const Color(0xff789283)),
-          borderRadius: BorderRadius.circular(19),
+    child: Container(
+      width: 90,
+      height: 98,
+      decoration: BoxDecoration(
+        gradient: const RadialGradient(
+          center: Alignment.topRight,
+          colors: [Color(0xff3d6555), panel, deep],
         ),
-        child: profilePortrait.isEmpty
-            ? const PortalArt('portrait', size: 82)
-            : ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Image.asset(
-                  profilePortrait,
-                  fit: BoxFit.cover,
-                  excludeFromSemantics: true,
-                  errorBuilder: (_, _, _) =>
-                      const PortalArt('portrait', size: 82),
-                ),
-              ),
+        border: Border.all(color: const Color(0xff789283)),
+        borderRadius: BorderRadius.circular(19),
       ),
+      child: profilePortrait.isEmpty
+          ? const PortalArt('portrait', size: 82)
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.asset(
+                profilePortrait,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+                errorBuilder: (_, _, _) =>
+                    const PortalArt('portrait', size: 82),
+              ),
+            ),
     ),
   );
 }

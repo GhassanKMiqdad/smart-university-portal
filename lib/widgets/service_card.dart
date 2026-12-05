@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../l10n/portal_strings.dart';
 import '../models/catalog_item.dart';
 import '../theme/portal_theme.dart';
 import 'glass_card.dart';
@@ -22,10 +21,7 @@ class ServiceCard extends StatelessWidget {
           width: 44,
           height: 44,
           child: IconButton(
-            tooltip: context.tr(
-              'View ${item.title.en}',
-              'عرض ${item.title.ar}',
-            ),
+            tooltip: 'View ${item.title}',
             padding: EdgeInsets.zero,
             onPressed: onOpen,
             icon: const Icon(
@@ -40,7 +36,7 @@ class ServiceCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              item.title.of(context),
+              item.title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -51,7 +47,7 @@ class ServiceCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              item.description.of(context),
+              item.description,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 12, color: muted, height: 1.24),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../l10n/portal_strings.dart';
 import '../theme/portal_theme.dart';
 import 'glass_card.dart';
 import 'portal_art.dart';
@@ -13,35 +12,26 @@ class InfoCard extends StatelessWidget {
     this.percent = false,
   });
 
-  final (TextPair, int, String) stat;
+  final (String, int, String) stat;
   final bool large;
   final bool percent;
 
   @override
   Widget build(BuildContext context) {
-    final (label, target, art) = stat;
-    final name = label.of(context);
+    final (label, total, art) = stat;
     final type = Theme.of(context).textTheme;
-    final color = large ? light : ink;
-    String number(int value) =>
-        '${MaterialLocalizations.of(context).formatDecimal(value)}${percent ? context.tr('%', '٪') : ''}';
-    final value = TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: target.toDouble()),
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 1800),
-      curve: Curves.easeOutCubic,
-      builder: (context, value, _) => Text(
-        number(value.round()),
-        style: (large ? type.headlineLarge : type.titleMedium)?.copyWith(
-          color: color,
-          height: 1.05,
-          fontSize: large ? 32 : 16,
-        ),
+    final number =
+        '${MaterialLocalizations.of(context).formatDecimal(total)}${percent ? '%' : ''}';
+    final value = Text(
+      number,
+      style: (large ? type.headlineLarge : type.titleMedium)?.copyWith(
+        color: large ? light : ink,
+        height: 1.05,
+        fontSize: large ? 32 : 16,
       ),
     );
     final caption = Text(
-      name,
+      label,
       textAlign: large ? TextAlign.center : TextAlign.start,
       style: type.bodySmall?.copyWith(
         color: large ? mint : ink,
@@ -50,7 +40,7 @@ class InfoCard extends StatelessWidget {
       ),
     );
     return Semantics(
-      label: '$name, ${number(target)}',
+      label: '$label, $number',
       excludeSemantics: true,
       child: GlassCard(
         highlight: large,

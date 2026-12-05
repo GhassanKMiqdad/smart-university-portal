@@ -13,7 +13,7 @@ const panel = Color(0xff112e28);
 const panelBorder = Color(0xff365249);
 const pageGutter = 16.0;
 
-ThemeData portalTheme(bool arabic) {
+ThemeData portalTheme() {
   final scheme = ColorScheme.fromSeed(
     seedColor: green,
     brightness: Brightness.dark,
@@ -22,7 +22,8 @@ ThemeData portalTheme(bool arabic) {
   return ThemeData(
     colorScheme: scheme,
     scaffoldBackgroundColor: deep,
-    fontFamily: arabic ? 'Cairo' : 'Plus Jakarta Sans',
+    fontFamily: 'Plus Jakarta Sans',
+    fontFamilyFallback: const ['Cairo'],
     useMaterial3: true,
     textTheme: const TextTheme(
       headlineLarge: TextStyle(
@@ -50,18 +51,5 @@ ThemeData portalTheme(bool arabic) {
     ),
     dialogTheme: const DialogThemeData(backgroundColor: Color(0xff15352d)),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: panel,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xff518e7e)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xff518e7e)),
-      ),
-    ),
   );
 }

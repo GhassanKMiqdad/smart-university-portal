@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../animations/portal_motion.dart';
 import '../data/catalog.dart';
-import '../l10n/portal_strings.dart';
 import '../theme/portal_theme.dart';
 import '../widgets/floating_nav_bar.dart';
 import '../widgets/portal_art.dart';
@@ -20,11 +18,8 @@ class ProjectsScreen extends StatelessWidget {
     itemBuilder: (context, index) {
       if (index == 0) {
         return CampusHero(
-          title: context.tr('Student Projects', 'مشاريع الطلبة'),
-          subtitle: context.tr(
-            'Sample student projects',
-            'نماذج لمشاريع الطلبة',
-          ),
+          title: 'Student Projects',
+          subtitle: 'Sample student projects',
           icon: Icons.layers_outlined,
           scene: CampusScene.projects,
         );
@@ -32,11 +27,7 @@ class ProjectsScreen extends StatelessWidget {
       final item = projects[index - 1];
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: pageGutter),
-        child: Reveal(
-          key: ValueKey(item.id),
-          order: index,
-          child: ProjectTile(item: item),
-        ),
+        child: ProjectTile(item: item),
       );
     },
   );

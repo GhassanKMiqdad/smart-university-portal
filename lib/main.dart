@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/local_profile.dart';
-import 'l10n/portal_strings.dart';
 import 'screens/home_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/projects_screen.dart';
@@ -14,64 +11,47 @@ import 'widgets/animated_background.dart';
 import 'widgets/floating_nav_bar.dart';
 import 'widgets/university_mark.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  final preferences = await SharedPreferences.getInstance();
-  runApp(PortalApp(preferences: preferences));
-}
+void main() => runApp(const PortalApp());
 
 class PortalApp extends StatelessWidget {
-  const PortalApp({super.key, required this.preferences});
-
-  final SharedPreferences preferences;
+  const PortalApp({super.key});
 
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
-    onGenerateTitle: portalName.of,
-    supportedLocales: const [Locale('en'), Locale('ar')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    theme: portalTheme(false),
-    builder: (context, child) =>
-        Theme(data: portalTheme(isArabic(context)), child: child!),
-    home: _PortalShell(preferences: preferences),
+    title: portalName,
+    theme: portalTheme(),
+    home: const _PortalShell(),
   );
 }
 
 class _PortalShell extends StatefulWidget {
-  const _PortalShell({required this.preferences});
-
-  final SharedPreferences preferences;
+  const _PortalShell();
 
   @override
   State<_PortalShell> createState() => _PortalShellState();
 }
 
 class _PortalShellState extends State<_PortalShell> {
-  final _pane = PageStorageBucket();
+  static const _screens = [
+    HomeScreen(),
+    ServicesScreen(),
+    TechnologiesScreen(),
+    ProjectsScreen(),
+    ProfileScreen(),
+  ];
+
+  // Keep scroll positions in memory while the user visits the five sections.
+  final _pageStorage = PageStorageBucket();
   PortalTab _current = PortalTab.home;
-  final Set<PortalTab> _visited = {PortalTab.home};
   bool _favorite = false;
 
   void _select(PortalTab next) {
-    if (_current == next) return;
-    setState(() {
-      _current = next;
-      _visited.add(next);
-    });
+    if (_current != next) setState(() => _current = next);
   }
-
-  Widget _screen(PortalTab tab) => switch (tab) {
-    PortalTab.home => const HomeScreen(),
-    PortalTab.services => const ServicesScreen(),
-    PortalTab.technologies => const TechnologiesScreen(),
-    PortalTab.projects => const ProjectsScreen(),
-    PortalTab.profile => ProfileScreen(preferences: widget.preferences),
-  };
 
   @override
   Widget build(BuildContext context) {
-    final reduced = MediaQuery.disableAnimationsOf(context);
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
@@ -96,49 +76,8 @@ class _PortalShellState extends State<_PortalShell> {
                         ),
                         Expanded(
                           child: PageStorage(
-                            bucket: _pane,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                for (final tab in PortalTab.values.where(
-                                  _visited.contains,
-                                ))
-                                  Offstage(
-                                    key: ValueKey(tab),
-                                    offstage: _current != tab,
-                                    child: TickerMode(
-                                      enabled: _current == tab,
-                                      child: ExcludeFocus(
-                                        excluding: _current != tab,
-                                        child: TweenAnimationBuilder<double>(
-                                          tween: Tween(
-                                            begin: 0,
-                                            end: _current == tab ? 1 : 0,
-                                          ),
-                                          duration: reduced || _current != tab
-                                              ? Duration.zero
-                                              : const Duration(
-                                                  milliseconds: 450,
-                                                ),
-                                          curve: Curves.easeOutCubic,
-                                          child: _screen(tab),
-                                          builder: (context, value, child) =>
-                                              Opacity(
-                                                opacity: value,
-                                                child: Transform.translate(
-                                                  offset: Offset(
-                                                    0,
-                                                    8 * (1 - value),
-                                                  ),
-                                                  child: child,
-                                                ),
-                                              ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
+                            bucket: _pageStorage,
+                            child: _screens[_current.index],
                           ),
                         ),
                       ],
@@ -190,7 +129,7 @@ class _UniversityHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          UniversityMark(size: 42, label: university.of(context)),
+          UniversityMark(size: 42, label: university),
           Container(width: 1, height: 28, color: panelBorder),
           const SizedBox(width: 6),
           Expanded(
@@ -198,16 +137,32 @@ class _UniversityHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  university.of(context),
+                  university,
                   style: text.titleMedium?.copyWith(fontSize: 15),
                 ),
-                Text(
-                  portalName.of(context),
-                  style: text.bodySmall?.copyWith(
-                    color: mint,
-                    fontSize: 9,
-                    height: 1.15,
-                  ),
+                Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      portalName,
+                      style: text.bodySmall?.copyWith(
+                        color: mint,
+                        fontSize: 9,
+                        height: 1.15,
+                      ),
+                    ),
+                    Text(
+                      universityArabic,
+                      textDirection: TextDirection.rtl,
+                      style: text.bodySmall?.copyWith(
+                        color: mint,
+                        fontFamily: 'Cairo',
+                        fontSize: 9,
+                        height: 1.15,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -215,9 +170,7 @@ class _UniversityHeader extends StatelessWidget {
           if (onFavorite != null)
             IconButton(
               key: const ValueKey('favorite'),
-              tooltip: favorite
-                  ? context.tr('Remove favorite', 'إزالة من المفضلة')
-                  : context.tr('Add favorite', 'إضافة إلى المفضلة'),
+              tooltip: favorite ? 'Remove favorite' : 'Add favorite',
               isSelected: favorite,
               onPressed: onFavorite,
               constraints: const BoxConstraints(minWidth: 44, minHeight: 44),

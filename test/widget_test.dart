@@ -1,48 +1,45 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_university_portal/data/catalog.dart';
 import 'package:smart_university_portal/main.dart';
-import 'package:smart_university_portal/screens/services_screen.dart';
-import 'package:smart_university_portal/widgets/info_card.dart';
 import 'package:smart_university_portal/widgets/custom_button.dart';
+import 'package:smart_university_portal/widgets/info_card.dart';
 
 Finder tab(String name) => find.byKey(ValueKey('tab-$name'));
 
-Future<SharedPreferences> mount(
+Future<void> mount(
   WidgetTester tester, {
-  Map<String, Object> initial = const {},
-  String language = 'en',
-  bool reduced = false,
   Size size = const Size(390, 844),
   double scale = 1,
 }) async {
   tester.view.devicePixelRatio = 1;
-  tester.platformDispatcher.localesTestValue = [Locale(language)];
-  addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   tester.view.physicalSize = size;
   tester.platformDispatcher.accessibilityFeaturesTestValue =
-      FakeAccessibilityFeatures(disableAnimations: reduced);
+      const FakeAccessibilityFeatures(disableAnimations: true);
   tester.platformDispatcher.textScaleFactorTestValue = scale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-  SharedPreferences.setMockInitialValues(initial);
-  final preferences = await SharedPreferences.getInstance();
-  await tester.pumpWidget(PortalApp(preferences: preferences));
-  await tester.pump(const Duration(milliseconds: 700));
-  return preferences;
+  await tester.pumpWidget(const PortalApp());
 }
 
 Future<void> select(WidgetTester tester, String name) async {
   await tester.tap(tab(name));
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 700));
+  await tester.pumpAndSettle();
 }
 
 void main() {
-  test('Catalog fixtures include all required content', () {
-    expect(services.map((item) => item.title.en), [
+  test('Catalog data contains exactly the assigned entries', () {
+    expect(stats.map((stat) => stat.$1), [
+      'Students',
+      'Courses',
+      'Departments',
+      'Instructors',
+      'Laboratories',
+      'Graduation Rate',
+    ]);
+    expect(services.map((item) => item.title), [
       'Registration',
       'Advising',
       'E-Learning',
@@ -52,7 +49,7 @@ void main() {
       'Certificates',
       'Complaints',
     ]);
-    expect(technologies.map((item) => item.title.en), [
+    expect(technologies.map((item) => item.title), [
       'Flutter',
       'Dart',
       'Java',
@@ -66,159 +63,160 @@ void main() {
     ]);
     expect(projects, hasLength(10));
     expect(projects.map((item) => item.id).toSet(), hasLength(10));
-    expect(stats.map((stat) => stat.$2), [2500, 120, 8, 85, 15, 95]);
   });
 
-  testWidgets('Home opens directly with six cards and the required heart', (
+  testWidgets('Starts on Home with six statistics and a two-state heart', (
     tester,
   ) async {
     await mount(tester);
     expect(find.text('Welcome Back'), findsOneWidget);
     expect(find.byType(InfoCard), findsNWidgets(6));
-    expect(find.byKey(const ValueKey('favorite')), findsOneWidget);
-  });
-
-  testWidgets('Favorite toggles repeatedly and survives tab changes', (
-    tester,
-  ) async {
-    await mount(tester);
+    expect(find.text('Illustrative figures'), findsOneWidget);
     final heart = find.byKey(const ValueKey('favorite'));
+    expect(tester.widget<IconButton>(heart).isSelected, false);
     await tester.tap(heart);
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
     expect(tester.widget<IconButton>(heart).isSelected, true);
     await select(tester, 'services');
     expect(heart, findsNothing);
     await select(tester, 'home');
     expect(tester.widget<IconButton>(heart).isSelected, true);
     await tester.tap(heart);
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
     expect(tester.widget<IconButton>(heart).isSelected, false);
   });
 
-  testWidgets('Service cards expose their required actions', (tester) async {
+  testWidgets('Service buttons open local guidance for all eight services', (
+    tester,
+  ) async {
     await mount(tester);
     await select(tester, 'services');
     expect(find.byType(GridView), findsOneWidget);
-    expect(find.text('Registration'), findsOneWidget);
-    await tester.tap(find.byTooltip('View Registration'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Review your study plan'), findsOneWidget);
-    await tester.tap(find.text('Close'));
-    await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsNothing);
+    for (final service in services) {
+      final button = find.byTooltip('View ${service.title}');
+      await tester.scrollUntilVisible(
+        button,
+        140,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.text(service.detail!), findsOneWidget);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+    }
   });
 
-  testWidgets('Technologies and projects scroll to their tenth items', (
+  testWidgets('Technology grid and project list scroll to their tenth item', (
     tester,
   ) async {
-    await mount(tester, reduced: true);
+    await mount(tester);
     await select(tester, 'technologies');
+    expect(find.byType(GridView), findsOneWidget);
+    final lastTechnology = find.text(technologies.last.title);
     await tester.scrollUntilVisible(
-      find.text('Python'),
+      lastTechnology,
       240,
       scrollable: find.byType(Scrollable).last,
     );
-    expect(find.text('Python'), findsOneWidget);
+    expect(lastTechnology, findsOneWidget);
     await select(tester, 'projects');
-    await tester.scrollUntilVisible(
-      find.text(projects.last.description.en),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text('Smart University Portal'), findsNWidgets(2));
+    expect(find.byType(ListView), findsOneWidget);
+    expect(find.text('Sample student projects'), findsOneWidget);
+    final lastProject = find.text(projects.last.description);
+    await tester.scrollUntilVisible(lastProject, 200);
+    expect(lastProject, findsOneWidget);
   });
 
-  testWidgets('Profile contact buttons scroll above the floating navigation', (
+  testWidgets('English stays left-to-right on an Arabic device', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('ar')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await mount(tester);
+    final welcome = find.text('Welcome Back');
+    expect(welcome, findsOneWidget);
+    expect(Directionality.of(tester.element(welcome)), TextDirection.ltr);
+    expect(find.text('جامعة الأقصى'), findsOneWidget);
+  });
+
+  testWidgets('Profile includes the four contact actions and their result', (
+    tester,
+  ) async {
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    String? launched;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'launch');
+      launched = (call.arguments as Map)['url'] as String;
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    await mount(tester);
+    await select(tester, 'profile');
+    expect(find.text('Student Name'), findsOneWidget);
+    expect(find.text('Certificates'), findsOneWidget);
+    expect(find.byType(Chip), findsNWidgets(4));
+
+    final missing = {
+      'Email': 'No personal email is configured.',
+      'Phone': 'No personal phone number is configured.',
+      'Download CV': 'No CV has been added to this profile.',
+    };
+    for (final entry in missing.entries) {
+      final button = find.widgetWithText(CustomButton, entry.key);
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.text(entry.value), findsOneWidget);
+    }
+    expect(launched, isNull);
+
+    final website = find.widgetWithText(CustomButton, 'University Website');
+    await tester.ensureVisible(website);
+    await tester.tap(website);
+    await tester.pumpAndSettle();
+    expect(launched, 'https://www.alaqsa.edu.ps');
+  });
+
+  testWidgets('Contact buttons scroll above navigation at larger text sizes', (
     tester,
   ) async {
     tester.view.padding = const FakeViewPadding(bottom: 34);
-    await mount(tester, size: const Size(390, 620), scale: 1.55, reduced: true);
+    await mount(tester, size: const Size(390, 620), scale: 1.55);
     await select(tester, 'profile');
     final scroll = tester
-        .state<ScrollableState>(find.byType(Scrollable).first)
+        .state<ScrollableState>(find.byType(Scrollable))
         .position;
     scroll.jumpTo(scroll.maxScrollExtent);
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(
-      tester.getBottomLeft(find.text('University Website')).dy,
+      tester.getBottomLeft(find.text('Download CV')).dy,
       lessThan(tester.getTopLeft(tab('profile')).dy),
     );
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Arabic device locale uses right-to-left layout', (tester) async {
-    await mount(tester, language: 'ar', reduced: true);
-    final welcome = find.text('أهلًا بعودتك');
-    expect(welcome, findsOneWidget);
-    expect(Directionality.of(tester.element(welcome)), TextDirection.rtl);
-  });
-
-  testWidgets(
-    'Profile displays the student and four required contact buttons',
-    (tester) async {
+  for (final width in [320.0, 360.0, 390.0, 430.0, 820.0]) {
+    testWidgets('Five tabs fit at width ${width.round()}', (tester) async {
       await mount(
         tester,
-        reduced: true,
-        initial: {
-          'profile-name': 'Test Student',
-          'profile-bio': 'Test biography',
-        },
+        size: Size(width, width > 430 ? 390 : 844),
+        scale: width <= 360 ? 1.55 : 1.25,
       );
-      await select(tester, 'profile');
-      expect(find.text('Test Student'), findsOneWidget);
-      expect(find.text('Test biography'), findsOneWidget);
-      for (final label in [
-        'Email',
-        'Phone',
-        'University Website',
-        'Download CV',
+      for (final name in [
+        'services',
+        'technologies',
+        'projects',
+        'profile',
+        'home',
       ]) {
-        expect(find.widgetWithText(CustomButton, label), findsOneWidget);
+        await select(tester, name);
+        expect(tester.takeException(), isNull, reason: '$width $name');
       }
-      final download = find.text('Download CV');
-      await tester.ensureVisible(download);
-      await tester.tap(download);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 340));
-      expect(
-        find.text('No CV has been added to this profile.'),
-        findsOneWidget,
-      );
-    },
-  );
-
-  for (final width in [320.0, 360.0, 390.0, 430.0, 820.0]) {
-    for (final language in ['en', 'ar']) {
-      testWidgets(
-        '$language viewport ${width.round()} with reduced motion and larger text',
-        (tester) async {
-          await mount(
-            tester,
-            language: language,
-            reduced: true,
-            scale: width <= 360 ? 1.55 : 1.25,
-            size: Size(width, width > 430 ? 390 : 844),
-          );
-          expect(tester.takeException(), isNull);
-          for (final name in [
-            'services',
-            'technologies',
-            'projects',
-            'profile',
-            'home',
-          ]) {
-            await select(tester, name);
-            expect(
-              tester.takeException(),
-              isNull,
-              reason: '$language $width $name',
-            );
-            if (name == 'services') {
-              expect(find.byType(ServicesScreen), findsOneWidget);
-            }
-          }
-        },
-      );
-    }
+    });
   }
 }
