@@ -1,26 +1,28 @@
-import 'package:shared_preferences/shared_preferences.dart';
+// Public defaults. Put personal values in a separate build configuration.
+const portalName = 'Smart University Portal';
+const university = 'Al-Aqsa University';
+const universityArabic = 'جامعة الأقصى';
+const major = 'Networks and Mobile';
 
-import '../l10n/portal_strings.dart';
-
-const exampleName = TextPair('Student Name', 'اسم الطالب');
-const major = TextPair('Networks and Mobile', 'شبكات وموبايل');
-const university = TextPair('Al-Aqsa University', 'جامعة الأقصى');
-const portalName = TextPair(
-  'Smart University Portal',
-  'البوابة الجامعية الذكية',
-);
-const exampleBio = TextPair(
-  'A Networks and Mobile student at Al-Aqsa University.',
-  'طالب في تخصص شبكات وموبايل في جامعة الأقصى.',
-);
 const profileName = String.fromEnvironment('PROFILE_NAME');
 const profileBio = String.fromEnvironment('PROFILE_BIO');
 const profilePortrait = String.fromEnvironment('PROFILE_PORTRAIT');
-const profileCertificates = <TextPair>[];
+const profileCertificates = <String>[];
+
+const exampleName = 'Student Name';
+const exampleBio = 'A Networks and Mobile student at Al-Aqsa University.';
+
+const profileSkills = [
+  ('Networking', 'networking'),
+  ('Mobile Development', 'flutter'),
+  ('Flutter', 'flutter'),
+  ('Dart', 'dart'),
+];
 
 const profileEmail = String.fromEnvironment('PROFILE_EMAIL');
 const profilePhone = String.fromEnvironment('PROFILE_PHONE');
 const profileCvUrl = String.fromEnvironment('PROFILE_CV_URL');
+const profileCvAsset = String.fromEnvironment('PROFILE_CV_ASSET');
 
 final universityWebsite = Uri.https('www.alaqsa.edu.ps');
 
@@ -47,21 +49,4 @@ Uri? cvLink(String value) {
     return null;
   }
   return uri;
-}
-
-class LocalProfile {
-  const LocalProfile({this.name = '', this.bio = ''});
-
-  factory LocalProfile.load(SharedPreferences preferences) => LocalProfile(
-    name: preferences.getString('profile-name') ?? profileName,
-    bio: preferences.getString('profile-bio') ?? profileBio,
-  );
-
-  final String name;
-  final String bio;
-
-  Future<void> save(SharedPreferences preferences) async {
-    await preferences.setString('profile-name', name);
-    await preferences.setString('profile-bio', bio);
-  }
 }

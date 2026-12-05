@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../animations/portal_motion.dart';
 import '../theme/portal_theme.dart';
 
 const _referenceArt = {
-  'home_commerce',
-  'home_library_project',
-  'home_vision',
   'home_students',
   'home_courses',
   'home_departments',
@@ -47,22 +43,11 @@ const _neonArt = {
 };
 
 class PortalArt extends StatelessWidget {
-  const PortalArt(
-    this.id, {
-    super.key,
-    this.size = 88,
-    this.floating = false,
-    this.width,
-    this.fit = BoxFit.contain,
-    this.mirror = false,
-  });
+  const PortalArt(this.id, {super.key, this.size = 88, this.width});
 
   final String id;
   final double size;
-  final bool floating;
   final double? width;
-  final BoxFit fit;
-  final bool mirror;
 
   @override
   Widget build(BuildContext context) {
@@ -71,31 +56,27 @@ class PortalArt extends StatelessWidget {
         : _neonArt.contains(id)
         ? 'neon_$id.webp'
         : '$id.png';
-    final art = Image.asset(
+    return Image.asset(
       'assets/illustrations/$name',
       width: width ?? size,
       height: size,
-      fit: fit,
-      matchTextDirection: mirror,
+      fit: BoxFit.contain,
       excludeFromSemantics: true,
     );
-    return floating ? FloatingArt(child: art) : art;
   }
 }
 
 enum CampusScene { home, services, technologies, projects, profile }
 
 class CampusSceneArt extends StatelessWidget {
-  const CampusSceneArt(this.scene, {super.key, this.mirror = true});
+  const CampusSceneArt(this.scene, {super.key});
 
   final CampusScene scene;
-  final bool mirror;
 
   @override
   Widget build(BuildContext context) => Image.asset(
     'assets/illustrations/scene_${scene.name}.webp',
     fit: BoxFit.cover,
-    matchTextDirection: mirror,
     filterQuality: FilterQuality.medium,
     excludeFromSemantics: true,
   );
@@ -105,24 +86,19 @@ class CampusHero extends StatelessWidget {
   const CampusHero({
     super.key,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.icon,
     required this.scene,
-    this.action,
-    this.parallax = 0,
   });
 
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final IconData icon;
   final CampusScene scene;
-  final Widget? action;
-  final double parallax;
 
   @override
   Widget build(BuildContext context) {
     final home = scene == CampusScene.home;
-    final reduced = MediaQuery.disableAnimationsOf(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: pageGutter),
       child: LayoutBuilder(
@@ -144,7 +120,7 @@ class CampusHero extends StatelessWidget {
                   PositionedDirectional(
                     start: home ? 0 : constraints.maxWidth * .30,
                     end: 0,
-                    top: reduced ? 0 : -parallax,
+                    top: 0,
                     bottom: 0,
                     child: CampusSceneArt(scene),
                   ),
@@ -198,18 +174,16 @@ class CampusHero extends StatelessWidget {
                                       height: 1.08,
                                     ),
                               ),
-                              const SizedBox(height: 7),
-                              Text(
-                                subtitle,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  height: 1.28,
-                                  color: Color(0xffdae8df),
+                              if (subtitle case final subtitle?) ...[
+                                const SizedBox(height: 7),
+                                Text(
+                                  subtitle,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    height: 1.28,
+                                    color: Color(0xffdae8df),
+                                  ),
                                 ),
-                              ),
-                              if (action != null) ...[
-                                const SizedBox(height: 12),
-                                action!,
                               ],
                             ],
                           ),

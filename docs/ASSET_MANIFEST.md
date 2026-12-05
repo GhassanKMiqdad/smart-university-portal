@@ -7,7 +7,7 @@ The application bundles the assets below. The six approved mockups stay under `d
 | Path | Origin and permission | Status and usage |
 |---|---|---|
 | `design/brand/official_university_logo_user_supplied.png` | User-supplied Al-Aqsa University emblem and wordmark. | Original review asset. |
-| `assets/logos/emblem.png` | Cropped from the user-supplied mark with the outer white backdrop cleared. The emblem pixels retain their original colors and proportions. | Original emblem in the splash and shared header. The localized university name is set in live text. |
+| `assets/logos/emblem.png` | Cropped from the user-supplied mark with the outer white backdrop cleared. The emblem pixels retain their original colors and proportions. | Original emblem in the shared header. The localized university name is set in live text. |
 | `android/app/src/main/res/mipmap-*/ic_launcher.png`, `web/icons/*.png`, `web/favicon.png`, `ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png` | Resized user-supplied original logo on an emerald platform tile. | Platform launcher icons. |
 | Material Icons from Flutter | Flutter SDK bundled font. Framework licensing is included in Flutter notices. | Functional UI icons. |
 
@@ -31,9 +31,9 @@ The app combines isolated objects from the earlier design references, new ImageG
 
 | Path | Origin and permission | App placement |
 |---|---|---|
-| `assets/illustrations/scene_home.webp` | ImageGen editorial architectural render of a fictional modern campus | Home and splash background |
+| `assets/illustrations/scene_home.webp` | ImageGen editorial architectural render of a fictional modern campus | Home hero |
 | `assets/illustrations/scene_{services,technologies,projects,profile}.webp` | Four original ImageGen still lifes with emerald, frosted glass and brass materials | Individually cropped section hero art |
-| `assets/illustrations/reference_home_*.webp` | Individual artwork for six statistics and three project covers from the approved Home concept | Home Bento grid and project previews |
+| `assets/illustrations/reference_home_*.webp` | Individual artwork for six statistics from the approved Home concept | Home Bento grid |
 | `assets/illustrations/reference_{registration,library,learning,exams,certificates}.webp` | Isolated props from the approved Services concept | Services cards and Home quick links |
 | `assets/illustrations/reference_{flutter,dart,java,python}.webp` | Isolated holographic technology illustrations from the approved Technologies concept | Technology cards and skill chips |
 | `assets/illustrations/reference_{sofra,vision,ai_learning,finance,goalzone,commerce,library_project,cowork,nesthire,portal}.webp` | Isolated project artwork from the approved Projects concept | Project cards and details |

@@ -1,44 +1,26 @@
-# Acceptance and evidence checklist
+# مطابقة Assignment 03
 
-The profile interface and contact controls are implemented. Completion of the personal profile and tests of the real contact destinations depend on the student's approved data. The assignment specifies six statistics, eight services, ten technologies and at least ten student projects. Tests check the app's local catalogs against those counts and names.
+[ورقة التكليف الأصلية](Assignment_03.pdf) · [مقارنة التصميم قبل وبعد](screenshots/design-comparison.jpg)
 
-| ID | Required by PDF | Acceptance evidence |
-|---|---|---|
-| A01 | Welcome section | Actual logo/name/description; heart changes state on repeated taps via setState |
-| A02 | Six statistics | All six specified labels and values, reusable InfoCard, demo label |
-| A03 | Eight services | Exact eight named services, image/icon, title, description, functional action for each |
-| A04 | Ten technologies | Exact ten topics, GridView, all accessible by scroll |
-| A05 | Ten student projects | At least ten local project entries in scrollable ListView |
-| A06 | Profile | Replaceable personal image, name, major, biography, skill Chips, certificate section |
-| A07 | Contact | Reusable Email, Phone, Website and Download CV buttons; missing-data behavior honest |
-| A08 | Structure | Required main/screens/widgets paths preserved |
-| A09 | Five reusable widgets | CustomButton, InfoCard, ServiceCard, SectionCard, ProjectTile used in app |
-| A10 | State | StatefulWidget and explicit setState usage |
-| A11 | Layout/scroll | SingleChildScrollView, ListView, GridView, Row, Column, Expanded used appropriately |
-| A12 | Styling | Colors, shadows, rounded corners; no duplicated card implementations |
+| المتطلب | موضع التنفيذ |
+|---|---|
+| شعار الجامعة واسمها والوصف وقلب التفعيل والإلغاء | [main.dart](../lib/main.dart) و[home_screen.dart](../lib/screens/home_screen.dart). القلب يستعمل `setState()`. |
+| 6 بطاقات إحصاء | [home_screen.dart](../lib/screens/home_screen.dart) و[info_card.dart](../lib/widgets/info_card.dart). العناوين والأرقام التجريبية في [catalog.dart](../lib/data/catalog.dart). |
+| 8 خدمات مع زر إجراء | [services_screen.dart](../lib/screens/services_screen.dart) و[service_card.dart](../lib/widgets/service_card.dart). يفتح الزر إرشادات محاكاة من [catalog_detail.dart](../lib/widgets/catalog_detail.dart). |
+| 10 تقنيات في شبكة | [technologies_screen.dart](../lib/screens/technologies_screen.dart) و[GridView في catalog_screen.dart](../lib/screens/catalog_screen.dart). |
+| 10 مشاريع في قائمة قابلة للتمرير | [projects_screen.dart](../lib/screens/projects_screen.dart) يستخدم `ListView` و[ProjectTile](../lib/widgets/project_tile.dart). العنوان يوضح أنها أمثلة لمشاريع طلابية. |
+| صورة الطالب واسمه وتخصصه ونبذته وشرائح المهارات والشهادات | [profile_screen.dart](../lib/screens/profile_screen.dart). البيانات القابلة للتعديل في [local_profile.dart](../lib/data/local_profile.dart). |
+| البريد والهاتف والموقع وتحميل السيرة | [profile_screen.dart](../lib/screens/profile_screen.dart) يعيد استخدام [CustomButton](../lib/widgets/custom_button.dart) للأزرار الأربعة. حفظ ملف PDF محليًا على Android ينفذه [MainActivity.kt](../android/app/src/main/kotlin/ps/edu/alaqsa/smart_university_portal/MainActivity.kt). |
+| الهيكل والعناصر القابلة لإعادة الاستخدام | مجلدا `screens` و`widgets` منفصلان. المكونات الخمسة هي `CustomButton` و`InfoCard` و`ServiceCard` و`SectionCard` و`ProjectTile`. استُخدمت `SingleChildScrollView` و`ListView` و`GridView` و`Row` و`Column` و`Expanded` فعليًا. |
 
-## Approved enhancements
-- Splash opens Home after about 3 seconds, original logo and three dots, no spinner.
-- Five tabs all navigate; active indicator changes and tabs maintain state.
-- Home keeps one welcome section and one set of three project previews. The project shortcut selects the existing Projects tab. The same detail dialog opens from previews, search and the catalog. Nonfunctional announcements and supplementary counters were removed.
-- Both AR/EN locales cover all screens, RTL works, persists after restart; no overflow at narrow widths, larger text or landscape where supported.
-- Home uses Bento statistics; services and technologies use rich independent art; projects show unique art, profile is replaceable and not fabricated. Compare screenshots to all six references, record discrepancies.
-- Search, filters, details, favorite and contact buttons behave as documented. Local content works offline; external contact links do not imply offline connectivity.
-- Animation: reveal, float, glow, count-up, parallax, press, tab indicator and page transitions are visibly implemented; reduced-motion setting and disposal work. Document any missing advanced effect and whether artwork is 2.5D or actual 3D.
-- No full reference-screen PNG embedded as a rendered screen. No unlicensed assets, false real campus imagery, fabricated personal facts or dead controls.
+الواجهة إنجليزية باتجاه من اليسار إلى اليمين، ويظهر اسم الجامعة بالعربية والإنجليزية في الترويسة. حافظت المقارنة عند 390 × 700 على تنسيق الأقسام والبطاقات والتنقل. التغيّر المرئي في الترويسة وموضع تأثير اللمعان السابق على إطار صورة الملف الشخصي.
 
-The comparison uses browser captures of the previous and refreshed designs at 390 × 700. The refreshed design uses separate section illustrations, darker surfaces with quieter borders, larger card text, and a high-contrast floating navigation bar. The app follows the PDF's service and technology names, shows six Home statistics, and opens five tabs. The Profile comparison reflects the placeholder portrait and empty certificate list. The animated art uses layered illustrations with Flutter perspective transforms.
+أرقام الإحصائيات والمشاريع أمثلة محاكاة. تعرض النسخة العامة صورة رمزية واسمًا افتراضيًا وحالة واضحة للبيانات غير المتوفرة. راجعت ورقة Assignment 03، ولم أجد ملفات Lab 4 وLab 5 في المشروع أو الأرشيف المرفق.
 
-## Verification commands (run if available)
-```sh
-flutter --version
-flutter doctor -v
-flutter pub get
-dart format lib test
-flutter analyze
-flutter test
-flutter build web
-# only where Android toolchain is installed:
-flutter build apk --debug
-```
-If CI is added, pin a compatible Flutter version and verify steps. Test data cardinality, locale switching, favorite toggle, tab selection, service detail, filters, project list, CV missing state, splash transition, overflow at 320/360/390/430 dp, and reduced motion. Avoid pumpAndSettle on infinite animations; use bounded pumps. Run integration/screenshot checks if runtime is available. Save actual screenshots under docs/screenshots/ (do not copy mockups as evidence).
+## التحقق المنفذ
+
+- تنسيق Dart، والتحليل، و14 اختبارًا على Flutter 3.35.7. مرّ التحليل دون ملاحظات.
+- تحليل Flutter 3.50.1 وDart 3.14.0 أظهر تنبيهات معلوماتية لاستيراد Material الموجود. نجحت الاختبارات الأربعة عشر على هذا الإصدار أيضًا.
+- تحقّق اختبار النسخة الخاصة من اسم الطالب وزر الهاتف، ومن أن زر السيرة يعلن الحفظ بعد إشارة نجاح الحفظ فقط.
+- فحص Chromium الشاشات الخمس على عروض الهاتف والوضع الأفقي وسطح المكتب، وقدّم لقطات المقارنة دون أخطاء متصفح أو طلبات أصول خارجية.
+- بنى Flutter 3.50.1 ملف APK موقّعًا لمعمارية ARM64 (17.2 MB) باستخدام JDK 21.0.13 وGradle 9.5.0 وAGP 9.3.1 وKotlin 2.4.20. البناء والتحقق من التوقيع تمّا في البيئة السحابية. تجربة التثبيت والتشغيل على محاكي أو هاتف تبقى مطلوبة محليًا.
